@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f2fb">
+<title>Nuestro espacio · v9</title>
+<style>
+:root{--bg:#faf8fc;--surface:#fff;--ink:#352b40;--muted:#82758e;--accent:#8665a2;--accent2:#b99bce;--soft:#f0e7f6;--line:#eee7f2;--shadow:0 8px 26px rgba(66,43,83,.07);--onaccent:#fff;--hero1:#f1e7f8;--hero2:#fbf5fa;--navbg:rgba(255,255,255,.94);--field:#e5dce9;--evnum:#8a2c52;--z:1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:560px;margin:auto;min-height:calc(100dvh / var(--z));padding:18px 16px calc(100px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 20px}
+.brand small{display:block;color:var(--muted);font-size:12px}.brand h1{font-size:22px;margin:2px 0;font-weight:700}
+.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:14px;width:42px;height:42px;color:var(--accent);font-size:18px}
+.page{display:none;animation:fade .18s ease}.page.active{display:block}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:17px;box-shadow:var(--shadow);margin-bottom:14px}
+.hero{background:linear-gradient(145deg,var(--hero1),var(--hero2));text-align:center;padding:25px 18px}
+.eyebrow{font-size:12px;letter-spacing:.04em;color:var(--muted)}.days{font-size:clamp(40px,12vw,58px);line-height:1.1;color:var(--accent);font-weight:750;margin:8px 0}.hero h2{font-size:16px;margin:4px 0 8px}.sub{color:var(--muted);font-size:13px}
+h2.section-title{font-size:19px;margin:18px 3px 12px}h3{font-size:16px;margin:0 0 8px}p{line-height:1.5}.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:16px;min-height:116px;text-align:left;box-shadow:var(--shadow);color:var(--ink)}
+.tile .emoji{font-size:25px;display:block;margin-bottom:8px}.tile b{display:block}.tile span:last-child{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.grow{flex:1}
+.btn{border:0;border-radius:13px;padding:11px 14px;background:var(--accent);color:var(--onaccent);font-weight:600}.btn.secondary{background:var(--soft);color:var(--accent)}.btn.ghost{background:var(--surface);color:var(--accent);border:1px solid var(--line)}.btn.small{padding:8px 11px;font-size:13px}.btn:disabled{opacity:.55;cursor:default}
+input,textarea,select{width:100%;border:1px solid var(--field);background:var(--surface);border-radius:12px;padding:11px;color:var(--ink);outline-color:var(--accent2)}textarea{resize:vertical;min-height:90px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}.stack{display:grid;gap:10px}
+.item{padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:9px 0}.item p{margin:7px 0}.tag{display:inline-block;background:var(--soft);color:var(--accent);font-size:11px;padding:4px 8px;border-radius:99px}
+.tag.new{background:var(--accent);color:var(--onaccent)}
+.empty{padding:22px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--field);border-radius:18px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--navbg);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.navinner{width:min(560px,100%);display:grid;grid-template-columns:repeat(6,1fr)}
+.nav button{border:0;background:transparent;color:var(--muted);padding:6px 0 3px;font-size:11px}.nav button .ni{font-size:20px;display:block;margin-bottom:3px}.nav button.active{color:var(--accent);font-weight:700}
+
+.cinema-player{width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#211a27;display:flex;align-items:center;justify-content:center;margin-top:12px;color:#f5eaf7}.cinema-player iframe{width:100%;height:100%;border:0}.cinema-chat{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}.cinema-chat-messages{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0}.cinema-msg{background:var(--soft);border-radius:14px;padding:9px 12px;max-width:85%;font-size:13px}.cinema-msg.mine{align-self:flex-end;background:var(--hero2)}.cinema-msg small{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}.cinema-suggestions{display:flex;gap:8px;flex-wrap:wrap}.cinema-suggestions button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:9px 12px;font-size:12px}
+
+.modalback{display:none;position:fixed;inset:0;background:rgba(35,24,44,.42);z-index:10;align-items:flex-end;justify-content:center}.modalback.show{display:flex}.modal{background:var(--surface);border-radius:24px 24px 0 0;padding:20px;width:min(560px,100%);max-height:88dvh;overflow:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.close{float:right;border:0;background:var(--soft);border-radius:50%;width:34px;height:34px;color:var(--accent)}
+.letter-envelope{padding:22px;background:linear-gradient(140deg,var(--hero1),var(--hero2));border:1px solid var(--line);border-radius:20px;text-align:center}
+.letter-envelope .seal{font-size:36px}.letter-envelope h3{margin:10px 0}.audio-preview{width:100%;margin-top:10px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+small.note{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:7px}
+.hidden{display:none!important}
+.gate{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:24px 16px}
+.gatein{max-width:420px;margin:6vh auto}.gatein h1{font-size:26px;margin:0 0 4px}
+.err{color:#b4415a;font-size:13px;min-height:18px;margin-top:8px}
+.big{font-size:34px;font-weight:750;color:var(--accent);line-height:1.1}
+.code{font-size:26px;letter-spacing:.16em;font-weight:700;color:var(--accent);text-align:center;background:var(--soft);border-radius:14px;padding:14px;margin:12px 0;user-select:all;word-break:break-all}
+.switch{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14px;margin-top:12px}.switch input{width:22px;height:22px;flex:none}
+.res{padding:12px;border-radius:14px;background:var(--soft);margin-top:12px;font-size:14px;line-height:1.5}
+.quizbtn.mine{outline:2px solid var(--accent)}
+.banner{background:var(--accent);color:var(--onaccent);border-radius:16px;padding:12px 14px;margin-bottom:14px;text-align:center;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+.dow{text-align:center;font-size:11px;color:var(--muted);padding:4px 0}
+.day{position:relative;aspect-ratio:1;border:0;background:transparent;border-radius:12px;color:var(--ink);padding:0;display:flex;align-items:center;justify-content:center}
+.day .num{position:relative;z-index:1;font-size:14px}
+.day .heart{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:min(36px,9vw);line-height:1;font-family:system-ui,sans-serif}
+.day.ev .heart{display:flex;color:rgba(236,96,138,.38)}
+.day.au .heart{display:flex;color:rgba(236,96,138,.2)}
+.day.ev .num{font-weight:700;color:var(--evnum)}
+.day .dot{position:absolute;top:-7px;right:-10px;font-size:10px;line-height:1;color:#e5254d;font-style:normal;font-family:system-ui,sans-serif}
+.day.today{outline:2px solid var(--accent2);outline-offset:-2px}
+.toast{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));max-width:536px;margin:auto;z-index:40;background:var(--accent);color:var(--onaccent);border-radius:16px;padding:13px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:600;text-align:center;animation:fade .2s ease}
+.toast small{display:block;font-weight:400;opacity:.85;margin-top:2px}
+.mood.sug{border-style:dashed;border-color:var(--accent)}
+.mood:disabled{opacity:.7}
+.tl{position:relative;margin-top:14px;padding-left:26px}
+.tl::before{content:"";position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:var(--field);border-radius:2px}
+.tl-year{font-weight:800;color:var(--accent);font-size:20px;margin:14px 0 10px}
+.tl-item{position:relative;margin:0 0 16px}
+.tl-dot{position:absolute;left:-26px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--accent2)}
+.tl-item.k-photos .tl-dot{border-color:#e5254d}
+.tl-item.k-start .tl-dot{background:var(--accent);border-color:var(--accent)}
+.tl-date{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.tl-date::first-letter{text-transform:uppercase}
+.tl-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+.tl-card.slim{padding:10px 12px}
+.tl-photos{display:grid;gap:6px;margin-bottom:8px}
+.tl-photos.c1{grid-template-columns:1fr}.tl-photos.c2{grid-template-columns:repeat(2,1fr)}.tl-photos.c3{grid-template-columns:repeat(3,1fr)}.tl-photos.c4{grid-template-columns:repeat(2,1fr)}
+.tl-photos button{position:relative;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--soft);aspect-ratio:1}
+.tl-photos.c1 button{aspect-ratio:4/3}.tl-photos.c2 button{aspect-ratio:4/5}
+.tl-photos img{width:100%;height:100%;object-fit:cover;display:block}
+.tl-photos .more{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-weight:700;font-size:18px}
+.tl-cap{font-size:14px;line-height:1.4;margin-top:2px}
+#liveClock .sub,#liveClock2 .sub{margin-bottom:8px}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);font-size:19px;margin:2px 0}
+.strip{display:flex;align-items:center;justify-content:center;gap:12px}
+.strip .mid{color:#e5254d;font-size:20px}
+.names{text-align:center;color:var(--muted);font-size:13px;margin:6px 0 14px}
+.tabs{display:flex;gap:6px;margin:12px 0 4px;overflow-x:auto;padding-bottom:2px}
+.tabs button{flex:none;border:0;border-radius:99px;padding:8px 13px;font-size:13px;font-weight:600;background:var(--soft);color:var(--accent)}
+.tabs button.on{background:var(--accent);color:var(--onaccent)}
+.swgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.swatch{border:2px solid transparent;background:transparent;padding:4px;border-radius:14px;color:var(--ink);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.swatch .chip{width:100%;aspect-ratio:1.3;border-radius:10px;border:1px solid var(--line);position:relative;overflow:hidden;display:block}
+.swatch .chip i{position:absolute;right:6px;bottom:6px;width:14px;height:14px;border-radius:50%}
+.swatch.sel{border-color:var(--accent)}
+.emojis{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.emojis button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:18px;padding:0;color:var(--ink)}
+.emojis button.sel{border-color:var(--accent);background:var(--soft)}
+.prof{display:flex;align-items:center;gap:14px}.profile-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 5px 18px rgba(80,55,75,.045)}.profile-card .sethead{margin:0 0 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.profile-lock{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);background:var(--soft);padding:5px 9px;border-radius:99px;margin-top:6px}
+.colorrow{display:flex;gap:12px}.colorrow>div{flex:1}.colorrow input[type=color]{height:44px;padding:3px}
+.segs{display:flex;gap:6px;margin-top:6px}.segs button{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 4px;font-size:13px}.segs button.sel{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:700}
+.sethead{font-size:13px;font-weight:700;color:var(--accent);margin:18px 0 2px;letter-spacing:.02em}
+.tiles .tile:last-child:nth-child(odd){grid-column:1/-1;min-height:90px}
+.meet{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--onaccent);border:0;text-align:center;padding:22px 18px}
+.bigcount{font-size:clamp(46px,14vw,64px);font-weight:800;line-height:1.05;margin:6px 0 2px}
+.bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--onaccent) 25%,transparent);margin:12px 6px 0;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--onaccent)}
+.btn.light{background:var(--onaccent);color:var(--accent)}
+.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.mood{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mood span{font-size:24px;line-height:1.2}.mood small{font-size:10px;color:var(--muted)}
+.mood.sel{border-color:var(--accent);background:var(--soft)}
+.hrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.hrow .cells{display:flex;flex:1;justify-content:space-between}
+.hc{display:flex;flex-direction:column;align-items:center;font-size:18px;min-width:26px;line-height:1.3}.hc small{font-size:10px;color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid3 button{padding:0;border:0;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft)}
+.grid3 img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.thumbs button{width:64px;height:64px;padding:0;border:0;border-radius:10px;overflow:hidden}.thumbs img{width:100%;height:100%;object-fit:cover}
+@media(min-width:560px){.nav{padding-bottom:10px}.app{padding-top:25px}}
+
+/* Corazones de cariño: progreso visual por mensajes enviados */
+.ping-hearts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px}
+.ping-heart-card{display:flex;align-items:center;gap:10px;padding:12px;border-radius:20px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));min-width:0}
+.ping-heart{width:48px;height:48px;flex:0 0 48px;position:relative}
+.ping-heart svg{width:100%;height:100%;display:block}
+.ping-heart .heart-fill{transition:height .45s ease, y .45s ease}
+.ping-heart-card .heart-count{font-family:Georgia,serif;font-size:22px;line-height:1;color:var(--accent)}
+.ping-heart-card small{display:block;font-size:10px;color:var(--muted);margin-top:4px;line-height:1.25}
+@media(max-width:380px){.ping-hearts{gap:6px}.ping-heart-card{padding:8px;gap:7px}.ping-heart{width:40px;height:40px;flex-basis:40px}}
+
+/* --- Rediseño visual inspirado en la referencia; conserva la lógica y los temas --- */
+:root{--line:color-mix(in srgb,var(--accent) 10%,transparent);--shadow:0 10px 28px color-mix(in srgb,var(--accent) 9%,transparent)}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);letter-spacing:.005em}
+.app{position:relative;isolation:isolate;padding-top:20px}
+.app:before{content:"";position:absolute;z-index:-1;pointer-events:none;top:-115px;left:-95px;width:340px;height:340px;border-radius:50%;background:color-mix(in srgb,var(--accent) 13%,var(--bg));opacity:.7}
+.app:after{content:"";position:absolute;z-index:-1;pointer-events:none;top:-35px;right:-110px;width:310px;height:310px;border-radius:50%;background:color-mix(in srgb,var(--accent2) 24%,var(--bg));opacity:.7}
+header{margin:14px 2px 24px;align-items:flex-end}.brand small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}.brand h1{font-family:Georgia,"Times New Roman",serif;font-size:28px;font-weight:400;letter-spacing:-.035em}
+.iconbtn{border:0;background:color-mix(in srgb,var(--surface) 78%,transparent);border-radius:50%;width:46px;height:46px;box-shadow:0 4px 16px var(--shadow)}
+.card{border:0;border-radius:27px;padding:18px;background:color-mix(in srgb,var(--surface) 91%,var(--bg));box-shadow:var(--shadow);margin-bottom:17px}
+.hero{position:relative;overflow:hidden;border-radius:32px;text-align:left;padding:27px 22px 25px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 19%,var(--bg)),color-mix(in srgb,var(--accent2) 30%,var(--bg)));}
+.hero:after{content:"";position:absolute;right:-42px;top:-50px;width:190px;height:190px;border-radius:50%;background:color-mix(in srgb,var(--surface) 30%,transparent);pointer-events:none}
+.hero .eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:800}.hero .days{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(48px,14vw,68px);color:color-mix(in srgb,var(--accent) 75%,var(--ink));letter-spacing:-.05em;margin:15px 0 0}.hero h2{font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:400;font-style:italic;margin:0 0 10px}.hero .sub{font-size:12px}
+h2.section-title{font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:400;letter-spacing:-.025em;margin:24px 4px 14px}h3{font-size:15px;font-weight:700;letter-spacing:.01em}
+.tag{background:color-mix(in srgb,var(--accent) 13%,var(--bg));color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.btn{border-radius:99px;padding:11px 17px}.btn.secondary{background:color-mix(in srgb,var(--accent) 14%,var(--bg))}.btn.ghost{border:1px solid color-mix(in srgb,var(--accent) 16%,transparent)}
+.tile{border:0;border-radius:25px;box-shadow:none;background:color-mix(in srgb,var(--accent) 12%,var(--surface));min-height:124px}.tile:nth-child(3n+2){background:color-mix(in srgb,var(--accent2) 20%,var(--surface))}
+.item,.tl-card{border:0;border-radius:20px;background:color-mix(in srgb,var(--surface) 93%,var(--bg));box-shadow:var(--shadow)}
+.letter-envelope{border:0;border-radius:25px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,#fff9e9),color-mix(in srgb,var(--accent2) 16%,#fff9e9));padding:24px}
+input,textarea,select{border:1px solid color-mix(in srgb,var(--accent) 14%,transparent);border-radius:15px;background:color-mix(in srgb,var(--surface) 96%,var(--bg))}
+.nav{bottom:10px;left:12px;right:12px;border:0;border-radius:100px;background:color-mix(in srgb,var(--surface) 93%,transparent);box-shadow:0 8px 30px color-mix(in srgb,var(--ink) 12%,transparent);padding:7px 9px calc(7px + env(safe-area-inset-bottom));}
+.navinner{width:min(560px,100%);gap:3px}.nav button{border-radius:100px;padding:7px 0 4px;font-size:10px;transition:background .2s,color .2s}.nav button .ni{font-size:19px}.nav button.active{background:color-mix(in srgb,var(--accent) 13%,var(--surface));color:var(--accent);font-weight:700}
+/* Navegacion persistente en pantalla, incluso al desplazarse */
+.nav{position:fixed!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;left:10px!important;right:10px!important;z-index:9999!important;transform:none!important;will-change:auto}
+.app{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+html,body{min-height:100%;overflow-x:hidden}
+.modal{border-radius:28px 28px 0 0}.tabs button{border-radius:99px}.swatch{border-radius:15px}.swatch .chip{border-radius:12px}.meet{background:linear-gradient(140deg,var(--accent),var(--accent2));border-radius:28px}
+@media(prefers-reduced-motion:reduce){.page{animation:none}}
+
+</style>
+<script>
+const THEMES=[
+ {id:'romantico',n:'Romántico',bg:'#f8f1e9',ac:'#c98586'},
+ {id:'lavanda',n:'Lavanda',bg:'#faf8fc',ac:'#8665a2'},
+ {id:'rosa',n:'Rosa',bg:'#fff5f7',ac:'#d6577e'},
+ {id:'durazno',n:'Durazno',bg:'#fff6ef',ac:'#e0825a'},
+ {id:'menta',n:'Menta',bg:'#f2faf6',ac:'#3f9b7a'},
+ {id:'cielo',n:'Cielo',bg:'#f2f8fd',ac:'#4a8bc4'},
+ {id:'crema',n:'Crema',bg:'#fbf7ee',ac:'#a47c48'},
+ {id:'noche',n:'Noche',bg:'#1c1726',ac:'#b99bce'},
+ {id:'negro',n:'Negro',bg:'#0f0f14',ac:'#e07a9f'}
+];
+const PREF_KEY='ourspace_prefs';
+let PREFS={theme:'romantico',fs:1,week:1};
+try{Object.assign(PREFS,JSON.parse(localStorage.getItem(PREF_KEY)||'{}'))}catch(e){}
+function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREFS))}catch(e){}}
+const hex2rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};
+const rgb2hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const x=hex2rgb(a),y=hex2rgb(b);return rgb2hex(x.map((v,i)=>v*(1-t)+y[i]*t))};
+const lum=h=>{const c=hex2rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+function applyTheme(){
+  const t=THEMES.find(x=>x.id===PREFS.theme);
+  const bg=t?t.bg:(PREFS.bg||'#faf8fc'),ac=t?t.ac:(PREFS.ac||'#8665a2');
+  const dark=lum(bg)<.25;
+  const ink=dark?mix(ac,'#ffffff',.88):mix(ac,'#000000',.65);
+  const surface=dark?mix(bg,'#ffffff',.07):mix(bg,'#ffffff',.8);
+  const v={
+    '--bg':bg,'--surface':surface,'--ink':ink,'--muted':mix(ink,bg,dark?.42:.38),'--accent':ac,'--accent2':mix(ac,bg,.45),
+    '--soft':mix(bg,ac,dark?.22:.14),'--line':dark?mix(bg,'#ffffff',.12):mix(bg,ac,.08),'--field':dark?mix(bg,'#ffffff',.2):mix(bg,ac,.2),
+    '--hero1':mix(bg,ac,dark?.28:.13),'--hero2':mix(bg,ac,dark?.1:.04),
+    '--navbg':'rgba('+hex2rgb(surface).join(',')+',.94)','--onaccent':lum(ac)>.3?'#1a1320':'#ffffff',
+    '--evnum':dark?'#ff9fbd':'#8a2c52','--shadow':dark?'0 8px 26px rgba(0,0,0,.35)':'0 8px 26px rgba(66,43,83,.07)'
+  };
+  const r=document.documentElement;
+  Object.keys(v).forEach(k=>r.style.setProperty(k,v[k]));
+  r.style.colorScheme=dark?'dark':'light';
+  r.style.zoom=PREFS.fs===1?'':PREFS.fs;
+  r.style.setProperty('--z',PREFS.fs||1);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',bg);
+}
+applyTheme();
+</script>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><small>Un espacio privado</small><h1 id="appName">Nuestro espacio ♡</h1></div><button class="iconbtn" onclick="openSettings()" aria-label="Configuración">⚙</button></header>
+
+<section class="page active" id="home">
+<div id="coupleStrip"></div>
+<div id="todayBanner"></div>
+<div class="card hero"><div class="eyebrow">Desde nuestro comienzo</div><div class="days" id="daysCount">—</div><h2 id="daysLabel">días juntos ♡</h2><div id="liveClock"></div><div class="sub" id="dateLine">Configura una fecha para comenzar</div><div class="sub" id="breakdown" style="margin-top:4px"></div></div>
+<div class="card" id="meetCard"></div>
+<div class="card" id="pingCard"><h3>Mandar cariño ♡</h3><div class="moods" id="pingBtns"></div><div id="pingLast"></div></div>
+<div class="card" id="moodCard"><h3>¿Cómo te sientes hoy?</h3><div class="moods" id="moodPick"></div><input id="moodNote" maxlength="80" placeholder="Cuéntale algo (opcional)" onchange="saveMoodNote(this.value)"><div id="moodThem" style="margin-top:10px"></div><div style="margin-top:6px"><button class="btn ghost small" id="moodHistBtn" onclick="toggleMoodHist()">Ver últimos días</button></div><div id="moodHist"></div></div>
+<div class="card"><div class="row between"><div><span class="tag">Próxima fecha</span><h3 id="nextEventTitle" style="margin-top:9px">Un día especial</h3><div class="sub" id="nextEventText">Agrega una fecha importante</div></div><div style="font-size:28px">✦</div></div></div>
+<div class="row between"><h2 class="section-title">Cartitas ✉</h2><button class="btn small" onclick="newLetter()">＋ Crear</button></div>
+<div id="lettersList"></div>
+<div style="text-align:center;margin-bottom:6px"><button class="btn ghost small hidden" id="lettersMore" onclick="toggleLetters()"></button></div>
+<div class="card" onclick="go('us')" style="cursor:pointer;margin-top:14px"><span class="tag">Distancia</span><div id="homeDist" style="margin-top:9px"></div></div>
+</section>
+
+<section class="page" id="us">
+<h2 class="section-title">Nosotros ♡</h2>
+<div class="card hero"><div class="eyebrow">Nuestro contador</div><div class="days" id="usDays">—</div><h2>días juntos</h2><div id="liveClock2"></div><div class="sub" id="usDate"></div></div>
+<div class="card"><div class="row between"><button class="iconbtn" onclick="calMove(-1)" aria-label="Mes anterior">‹</button><h3 id="calTitle" style="margin:0;cursor:pointer" onclick="calToday()"></h3><button class="iconbtn" onclick="calMove(1)" aria-label="Mes siguiente">›</button></div><div class="cal" id="calGrid"></div><small class="note">Corazón grande rosado: fechas especiales (el suave son aniversarios y hitos automáticos). Corazón rojo pequeño: algo que hicieron ese día. Toca un día para ver, marcarlo o registrar una actividad.</small></div>
+<div class="card"><h3>Distancia</h3><div id="distBox"></div></div>
+<div class="card"><h3>Lo que viene</h3><div id="upList"></div></div>
+<div class="card"><h3>Fechas que agregaron</h3><div id="eventsList"></div><button class="btn secondary" onclick="addEvent()">＋ Añadir fecha</button></div>
+</section>
+
+<section class="page" id="album">
+<div class="row between"><h2 class="section-title">Nuestro álbum 📷</h2><button class="btn small" onclick="newPhoto()">＋ Agregar</button></div>
+<div class="tabs" id="albumTabs"></div>
+<p class="sub" id="albumHint" style="margin-top:8px"></p>
+<div id="albumGrid"></div>
+<div id="timeline" class="hidden"></div>
+</section>
+
+<section class="page" id="plans">
+<div class="row between"><h2 class="section-title">Nuestras listas ☷</h2><button class="btn small" onclick="newItem()">＋ Añadir</button></div>
+<div class="tabs" id="listTabs"></div>
+<div class="card" style="margin-top:10px"><div class="sub" id="listHint"></div><div id="plansList"></div><div style="margin-top:10px"><button class="btn secondary small" onclick="pickRandom()">🎲 Elegir una al azar</button></div></div>
+</section>
+
+<section class="page" id="cinema">
+<h2 class="section-title">Nuestro cine <span style="font-size:18px">🎬</span></h2>
+<div class="card hero" style="background:linear-gradient(145deg,#F2E4F1,#F8E9DF);color:#72566F"><h2>Una cita de película</h2><p class="sub">Elige algo para ver y compartan el momento, aunque estén lejos.</p></div>
+<div class="card" id="cinemaRoomCard"><div class="row between"><div><h3 id="cinemaRoomTitle">Nuestra sala privada</h3><p class="sub">Solo ustedes dos · Sala permanente</p></div><span class="tag">♡ Privada</span></div>
+<div class="card" style="background:var(--hero2);margin-top:12px"><h3>Compartir pantalla</h3><p class="sub">Prepara la captura de pantalla del teléfono o computadora. La transmisión en vivo hacia tu pareja todavía necesita conexión WebRTC configurada.</p><div class="row"><button class="btn" id="screenShareBtn" onclick="startScreenShare()">▣ Compartir pantalla</button><button class="btn secondary" id="screenStopBtn" onclick="stopScreenShare()" disabled>Detener</button></div><div id="screenShareStatus" class="sub" style="margin-top:8px">No estás compartiendo pantalla.</div><video id="screenPreview" muted autoplay playsinline class="hidden" style="width:100%;margin-top:10px;border-radius:14px;max-height:300px;background:#1d1724"></video><div class="row" style="margin-top:10px"><button class="btn secondary small" id="micBtn" onclick="toggleCinemaMic()">🎤 Probar micrófono</button><span id="micStatus" class="sub">Micrófono apagado</span></div></div>
+<div class="cinema-suggestions"><button onclick="cinemaSetMode('youtube')">▶ YouTube</button><button onclick="cinemaSetMode('direct')">🎞️ Enlace de video</button><button onclick="cinemaSetMode('local')">📁 Archivo del teléfono</button></div>
+<div class="sub" style="margin-top:8px">También puedes abrir otra app o navegador en tu teléfono. Compartir pantalla/audio depende del navegador y del dispositivo.</div>
+<label style="margin-top:14px" id="cinemaUrlLabel">Enlace de YouTube</label><div class="row"><input id="cinemaUrl" placeholder="Pega un enlace de video" style="flex:1"><button class="btn small" onclick="setCinemaVideo()">Abrir</button></div>
+<label class="btn secondary small" style="display:inline-flex;margin-top:8px;align-items:center;gap:8px">Elegir archivo de video<input id="cinemaLocalFile" type="file" accept="video/*" style="display:none" onchange="loadLocalCinemaVideo(this.files[0])"></label>
+<div id="cinemaPlayer" class="cinema-player"><div class="sub" style="padding:14px;text-align:center">Elijan cómo ver algo juntos.</div></div>
+<p class="sub" id="cinemaVideoNote">Los enlaces compatibles se pueden reproducir dentro de esta sala. El archivo elegido se reproduce solo en este dispositivo; compartirlo en la nube y transmitirlo a tu pareja se añadirá cuando configuremos el almacenamiento y la sincronización.</p>
+<div class="row" style="margin-top:12px"><button class="btn secondary" onclick="closeCinema()">Cerrar Cine</button><button class="btn ghost small hidden" id="cinemaUndoBtn" onclick="undoCinemaClose()">Deshacer cierre</button></div><div class="cinema-chat"><h3>Chat mientras vemos</h3><div id="cinemaChatMessages" class="cinema-chat-messages"></div><div class="row"><input id="cinemaChatInput" placeholder="Escribe un mensaje…" style="flex:1"><button class="btn small" onclick="sendCinemaMessage()">Enviar</button></div><div id="cinemaChatSaveStatus" class="sub" style="margin-top:8px"></div><div id="cinemaSavedChats"></div></div></div>
+</section>
+
+<section class="page" id="more">
+<h2 class="section-title">Un poco más ✧</h2>
+<div class="card"><h3>Mini juego: ¿Qué elegirías?</h3><div id="quizBox"></div></div>
+<div class="card"><h3>Recuerdos / notas</h3><label>Guardar una anécdota o frase</label><textarea id="memoryText" placeholder="Algo que quieras recordar..."></textarea><button class="btn" onclick="saveMemory()">Guardar recuerdo</button><div id="memoryList"></div></div>
+<div class="card"><h3>Sobre esta versión</h3><p class="sub" id="aboutText"></p></div>
+</section>
+</div>
+
+<nav class="nav"><div class="navinner">
+<button class="active" onclick="go('home')"><span class="ni">⌂</span>Inicio</button>
+<button onclick="go('us')"><span class="ni">♡</span>Nosotros</button>
+<button onclick="go('album')"><span class="ni">▧</span>Álbum</button>
+<button onclick="go('cinema')"><span class="ni">▶</span>Cine</button>
+<button onclick="go('plans')"><span class="ni">☷</span>Listas</button>
+<button onclick="go('more')"><span class="ni">✧</span>Más</button>
+</div></nav>
+
+<div class="modalback" id="modalBack" onclick="backdropClose(event)"><div class="modal" id="modal"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
+<div class="gate" id="gate"><div class="gatein"><p class="sub">Cargando…</p></div></div>
+
+<div class="toast hidden" id="toast" onclick="toastTap()"></div>
+<script src="firebase-config.js" onerror="void 0"></script>
+<script src="imagekit-config.js" onerror="void 0"></script>
+<script>
+/* ============ Utilidades ============ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG=window.FIREBASE_CONFIG;
+const ONLINE=!!(CFG&&CFG.apiKey&&!/^TU_/.test(CFG.apiKey));
+const IK=window.IMAGEKIT_CONFIG;
+const IK_ON=!!(IK&&IK.publicKey&&IK.authEndpoint&&!/TU_/.test(IK.publicKey)&&!/TU_/.test(IK.authEndpoint));
+const freshState=()=>({settings:{appName:'Nuestro espacio',startDate:'',monthly:true,names:{},avatars:{}},events:[],letters:[],plans:[],memories:[],activities:[],photos:[],items:[],moods:[],pings:[],cinemaRooms:[],cinemaChat:[],quiz:{},locs:{}});
+let S=freshState();
+let me={uid:'local',name:'Yo'};
+let db=null,unsubs=[],fb=null,auth=null,fs=null,cid=null;
+
+/* Fechas en "número de día" (UTC) para evitar problemas de zona horaria */
+const todayN=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5};
+const parseN=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const fmtN=(n,o)=>new Date(n*864e5).toLocaleDateString('es',Object.assign({timeZone:'UTC'},o));
+const cdText=n=>{const d=n-todayN();return d===0?'¡Es hoy!':d===1?'Mañana':'Faltan '+d+' días'};
+const cdShort=n=>{const d=n-todayN();return d===0?'Hoy':d===1?'Mañana':d+' días'};
+const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);if(m<2)return 'hace un momento';if(m<60)return 'hace '+m+' min';const h=Math.round(m/60);if(h<24)return 'hace '+h+' h';return 'hace '+Math.round(h/24)+' días'};
+function hav(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const fmtKm=k=>k<1?Math.round(k*1000)+' m':k<100?k.toFixed(1)+' km':Math.round(k).toLocaleString('es')+' km';
+
+/* ============ Base de datos: modo local ============ */
+function migrateV1(){
+  const base={settings:{appName:'Nuestro espacio',startDate:'',monthly:true,names:{}},events:[],letters:[],plans:[],memories:[],quiz:[]};
+  try{
+    const o=JSON.parse(localStorage.getItem('ourspace_v1')||'null');
+    if(o){
+      base.settings.startDate=o.startDate||'';
+      base.events=(o.events||[]).map((e,i)=>({id:'e'+i,title:e.title,date:e.date,note:e.note||'',yearly:false,by:'local'}));
+      base.letters=(o.letters||[]).map(l=>({id:String(l.id),title:l.title,body:l.body||'',ts:Date.parse(l.date)||Date.now(),by:'local',readBy:['local'],audio:l.audio?{type:l.audio.type,data:l.audio.data}:null,photo:l.photo?{data:l.photo.data}:null}));
+      base.plans=(o.plans||[]).map(p=>({id:String(p.id),title:p.title,category:p.category,done:!!p.done,by:'local',ts:p.id}));
+      base.memories=(o.memories||[]).map((m,i)=>({id:'m'+i,text:m.text,ts:Date.parse(m.date)||Date.now(),by:'local'}));
+    }
+  }catch(e){}
+  return base;
+}
+function makeLocalDB(){
+  const KEY='ourspace_v2';
+  let st=null;
+  try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!st)st=migrateV1();
+  st.quiz=st.quiz||[];
+  st.cinemaRooms=st.cinemaRooms||[];st.cinemaChat=st.cinemaChat||[];
+  st.activities=st.activities||[];st.photos=st.photos||[];st.items=st.items||[];st.moods=st.moods||[];st.pings=st.pings||[];
+  const subs={};
+  const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){alert('No hay espacio suficiente en este dispositivo para guardar más. Borra algún audio o foto.')}};
+  const snap=n=>n==='settings'?st.settings:st[n].slice();
+  const emit=n=>(subs[n]||[]).forEach(f=>f(snap(n)));
+  const on=(n,cb)=>{(subs[n]=subs[n]||[]).push(cb);cb(snap(n));return()=>{subs[n]=subs[n].filter(f=>f!==cb)}};
+  return{
+    onSettings:cb=>on('settings',cb),
+    setSettings:async p=>{Object.assign(st.settings,p);persist();emit('settings')},
+    onCol:(n,cb)=>on(n,cb),
+    add:async(n,o)=>{const id=String(Date.now())+Math.random().toString(36).slice(2,6);st[n].push(Object.assign({id},o));persist();emit(n);return id},
+    update:async(n,id,p)=>{const x=st[n].find(i=>i.id===id);if(x){Object.assign(x,p);persist();emit(n)}},
+    remove:async(n,id)=>{st[n]=st[n].filter(i=>i.id!==id);persist();emit(n)},
+    put:async(n,id,o)=>{const x=st[n].find(i=>i.id===id);if(x)Object.assign(x,o);else st[n].push(Object.assign({id},o));persist();emit(n)},
+    answerQuiz:async()=>{},
+    onLocations:cb=>{cb({});return()=>{}},
+    setLocation:async()=>{},
+    signOut:async()=>{},
+    exportAll:()=>JSON.stringify({app:'nuestro-espacio',v:2,exported:Date.now(),data:st}),
+    importAll:async txt=>{
+      const o=JSON.parse(txt),d=o&&o.data;
+      if(!d||typeof d!=='object'||!d.settings||typeof d.settings!=='object')throw new Error('Este archivo no es una copia válida.');
+      st.settings=Object.assign({appName:'Nuestro espacio',startDate:'',monthly:true,names:{}},d.settings);
+      ['events','letters','plans','memories','activities','photos','items','moods','pings','cinemaRooms','cinemaChat'].forEach(k=>{st[k]=Array.isArray(d[k])?d[k]:[]});
+      st.quiz=[];
+      persist();
+      ['settings','events','letters','plans','memories','activities','photos','items','moods','pings','quiz'].forEach(n=>emit(n));
+    }
+  };
+}
+
+/* ============ Base de datos: Firebase ============ */
+function makeOnlineDB(){
+  const col=n=>fb.collection(fs,'couples',cid,n);
+  const err=e=>{console.error(e);if(e&&e.code==='permission-denied'&&!window.__pd){window.__pd=1;alert('Firebase negó el permiso. Revisa las reglas de Firestore (firestore.rules).')}};
+  return{
+    onSettings:cb=>fb.onSnapshot(fb.doc(fs,'couples',cid),s=>{if(s.exists())cb(s.data())},err),
+    setSettings:p=>fb.updateDoc(fb.doc(fs,'couples',cid),p),
+    onCol:(n,cb)=>fb.onSnapshot(col(n),s=>cb(s.docs.map(d=>Object.assign({id:d.id},d.data()))),err),
+    add:async(n,o)=>(await fb.addDoc(col(n),o)).id,
+    update:(n,id,p)=>fb.updateDoc(fb.doc(fs,'couples',cid,n,id),p),
+    remove:(n,id)=>fb.deleteDoc(fb.doc(fs,'couples',cid,n,id)),
+    put:(n,id,o)=>fb.setDoc(fb.doc(fs,'couples',cid,n,id),o,{merge:true}),
+    answerQuiz:(qid,c)=>fb.setDoc(fb.doc(fs,'couples',cid,'quiz',qid),{answers:{[me.uid]:c}},{merge:true}),
+    onLocations:cb=>fb.onSnapshot(col('locations'),s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());cb(o)},err),
+    setLocation:p=>fb.setDoc(fb.doc(fs,'couples',cid,'locations',me.uid),p),
+    signOut:()=>fb.signOut(auth)
+  };
+}
+
+function subscribe(){
+  unsubs.push(db.onSettings(s=>{S.settings=Object.assign({},S.settings,s);applyName();renderAll()}));
+  ['events','letters','plans','memories','activities','photos','items','moods','pings','cinemaRooms','cinemaChat'].forEach(n=>unsubs.push(db.onCol(n,a=>{S[n]=a;renderAll()})));
+  unsubs.push(db.onCol('quiz',a=>{S.quiz={};a.forEach(d=>S.quiz[d.id]=d.answers||{});renderAll()}));
+  unsubs.push(db.onLocations(o=>{S.locs=o;renderAll()}));
+}
+function unsubAll(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];stopWatch()}
+
+/* ============ Arranque, cuenta y pareja ============ */
+function gate(html){const g=$('gate');g.innerHTML='<div class="gatein">'+html+'</div>';g.classList.remove('hidden')}
+function hideGate(){$('gate').classList.add('hidden')}
+
+async function boot(){
+  if(!ONLINE){db=makeLocalDB();subscribe();hideGate();return}
+  try{
+    const base='https://www.gstatic.com/firebasejs/10.12.2/';
+    const [a,au,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+    fb=Object.assign({},au,f);
+    const app=a.initializeApp(CFG);
+    auth=au.getAuth(app);
+    try{fs=f.initializeFirestore(app,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})})}catch(e){fs=f.getFirestore(app)}
+    au.onAuthStateChanged(auth,onUser);
+  }catch(e){
+    console.error(e);
+    gate('<div class="card"><h3>No se pudo cargar</h3><p class="sub">Revisa tu conexión a internet e inténtalo de nuevo.</p><button class="btn" onclick="location.reload()">Reintentar</button></div>');
+  }
+}
+
+let authMode='in',pendingName='';
+async function onUser(u){
+  unsubAll();S=freshState();quizView=null;
+  if(!u){showAuth();return}
+  me={uid:u.uid,name:u.email.split('@')[0]};
+  try{
+    const us=await fb.getDoc(fb.doc(fs,'users',u.uid));
+    const ud=us.exists()?us.data():{};
+    if(!ud.name){ud.name=pendingName||me.name;await fb.setDoc(fb.doc(fs,'users',u.uid),{name:ud.name},{merge:true})}
+    me.name=ud.name;
+    if(ud.coupleId){
+      const cs=await fb.getDoc(fb.doc(fs,'couples',ud.coupleId));
+      if(cs.exists()&&(cs.data().members||[]).includes(u.uid)){cid=ud.coupleId;enter();return}
+    }
+    showPair();
+  }catch(e){showError(e)}
+}
+function enter(){
+  db=makeOnlineDB();subscribe();hideGate();
+  if(sharingOn())startWatch();
+}
+function showError(e){gate('<div class="card"><h3>Algo salió mal</h3><p class="sub">'+esc(fbMsg(e))+'</p><button class="btn" onclick="location.reload()">Reintentar</button></div>')}
+function fbMsg(e){
+  const c=(e&&e.code)||'';
+  const m={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'Correo o contraseña incorrectos.','auth/email-already-in-use':'Ese correo ya tiene cuenta. Usa «Entrar».','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-email':'El correo no es válido.','auth/network-request-failed':'Sin conexión. Inténtalo de nuevo.','auth/too-many-requests':'Demasiados intentos. Espera un momento.','permission-denied':'Sin permiso. Revisa las reglas de Firestore (firestore.rules).','auth/operation-not-allowed':'Falta activar «Correo/contraseña» en Firebase → Authentication → Método de acceso.','auth/operation-not-supported-in-this-environment':'Abre la app desde su dirección publicada (https), no como archivo suelto.','auth/invalid-api-key':'La clave de firebase-config.js no es válida.','unavailable':'Sin conexión con Firebase. Inténtalo de nuevo.'};
+  return m[c]||('Algo salió mal ('+(c||(e&&e.message)||'error')+').');
+}
+
+function showAuth(mode){
+  if(mode)authMode=mode;
+  const up=authMode==='up';
+  gate(`<h1>Nuestro espacio ♡</h1><p class="sub">Un lugar privado para dos.</p>
+  <div class="card" style="margin-top:18px">
+  <div class="row" style="margin-bottom:6px"><button class="btn ${up?'secondary':''} grow" onclick="showAuth('in')">Entrar</button><button class="btn ${up?'':'secondary'} grow" onclick="showAuth('up')">Crear cuenta</button></div>
+  ${up?'<label>Tu nombre</label><input id="aName" autocomplete="given-name" placeholder="Como te dice tu pareja">':''}
+  <label>Correo</label><input id="aEmail" type="email" autocomplete="email">
+  <label>Contraseña</label><input id="aPass" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres">
+  <div class="err" id="aErr"></div>
+  <button class="btn" style="width:100%;margin-top:8px" onclick="doAuth()">${up?'Crear cuenta':'Entrar'}</button>
+  ${up?'':'<div style="margin-top:10px;text-align:center"><button class="btn ghost small" onclick="resetPass()">Olvidé mi contraseña</button></div>'}
+  </div>`);
+}
+const authErr=t=>{const e=$('aErr');if(e)e.textContent=t};
+async function doAuth(){
+  const email=$('aEmail').value.trim(),pass=$('aPass').value;
+  if(!email||!pass)return authErr('Escribe tu correo y contraseña.');
+  authErr('');
+  try{
+    if(authMode==='up'){
+      const n=$('aName').value.trim();
+      if(!n)return authErr('Escribe tu nombre.');
+      pendingName=n;
+      await fb.createUserWithEmailAndPassword(auth,email,pass);
+    }else await fb.signInWithEmailAndPassword(auth,email,pass);
+  }catch(e){authErr(fbMsg(e))}
+}
+async function resetPass(){
+  const email=$('aEmail').value.trim();
+  if(!email)return authErr('Escribe tu correo arriba y vuelve a tocar el botón.');
+  try{await fb.sendPasswordResetEmail(auth,email);authErr('Te enviamos un correo para cambiar la contraseña.')}catch(e){authErr(fbMsg(e))}
+}
+async function logout(){closeModal();unsubAll();try{await db.signOut()}catch(e){}}
+
+function showPair(msg){
+  gate(`<h1>Hola, ${esc(me.name)} ♡</h1><p class="sub">Ahora conecten sus cuentas para compartir su espacio.</p>
+  <div class="card" style="margin-top:18px"><h3>Soy el primero en entrar</h3><p class="sub">Crea el espacio y comparte el código con tu pareja.</p><button class="btn" style="width:100%" onclick="createCouple()">Crear nuestro espacio</button></div>
+  <div class="card"><h3>Mi pareja ya creó el espacio</h3><label>Código</label><input id="jCode" autocapitalize="characters" autocomplete="off" placeholder="Ej. K7M2PQ9XTA" style="letter-spacing:.12em;text-transform:uppercase"><button class="btn" style="width:100%;margin-top:12px" onclick="joinCouple()">Unirme</button></div>
+  <div class="err" id="pErr">${esc(msg||'')}</div>
+  <div style="text-align:center"><button class="btn ghost small" onclick="logout()">Cerrar sesión</button></div>`);
+}
+const pairErr=t=>{const e=$('pErr');if(e)e.textContent=t};
+function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';crypto.getRandomValues(new Uint32Array(10)).forEach(x=>s+=A[x%A.length]);return s}
+async function createCouple(){
+  try{
+    const code=genCode();
+    await fb.setDoc(fb.doc(fs,'couples',code),{members:[me.uid],names:{[me.uid]:me.name},startDate:'',appName:'Nuestro espacio',monthly:true,created:Date.now()});
+    await fb.setDoc(fb.doc(fs,'users',me.uid),{name:me.name,coupleId:code},{merge:true});
+    cid=code;showCode(code);
+  }catch(e){pairErr(fbMsg(e))}
+}
+function showCode(code){
+  gate(`<h1>¡Listo! ♡</h1><p class="sub">Este es el código de su espacio. Compártelo con tu pareja para que se una.</p>
+  <div class="code">${esc(code)}</div>
+  <div class="row"><button class="btn secondary grow" onclick="copyCode('${esc(code)}')">Copiar</button><button class="btn secondary grow" onclick="shareCode('${esc(code)}')">Compartir</button></div>
+  <button class="btn" style="width:100%;margin-top:16px" onclick="enter()">Entrar a nuestro espacio</button>
+  <small class="note">Puedes volver a ver el código en ⚙ Configuración.</small>`);
+}
+async function joinCouple(){
+  const code=$('jCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length<6)return pairErr('Escribe el código completo.');
+  try{
+    const ref=fb.doc(fs,'couples',code),s=await fb.getDoc(ref);
+    if(!s.exists())return pairErr('No encontré ese código. Revisa que esté bien escrito.');
+    const m=s.data().members||[];
+    if(!m.includes(me.uid)){
+      if(m.length>=2)return pairErr('Ese espacio ya tiene dos personas.');
+      await fb.updateDoc(ref,{members:fb.arrayUnion(me.uid),['names.'+me.uid]:me.name});
+    }
+    await fb.setDoc(fb.doc(fs,'users',me.uid),{name:me.name,coupleId:code},{merge:true});
+    cid=code;enter();
+  }catch(e){pairErr(fbMsg(e))}
+}
+async function copyCode(c){try{await navigator.clipboard.writeText(c);alert('Código copiado')}catch(e){alert('Código: '+c)}}
+async function shareCode(c){const t='Únete a nuestro espacio con este código: '+c;if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else copyCode(c)}
+
+/* ============ Perfil, tema y ajustes ============ */
+function applyName(){const n=S.settings.appName||'Nuestro espacio';$('appName').textContent=n+' ♡';document.title=n}
+const dayOffset=()=>S.settings.countFirst?1:0;
+const AV_EMOJIS=['♥','🐻','🐱','🐶','🦊','🐼','🐰','🦋','🌸','🌙','⭐','🍓'];
+const profName=id=>{
+  if(!id)return '';
+  if(ONLINE)return id===me.uid?me.name:((S.settings.names||{})[id]||'Tu pareja');
+  return (id==='local'?S.settings.myName:S.settings.partnerName)||'';
+};
+const avatarOf=id=>(S.settings.avatars||{})[id]||'';
+function avatarHTML(id,size){
+  const a=avatarOf(id),n=profName(id);
+  const st=`width:${size}px;height:${size}px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;background:var(--soft);color:var(--accent);font-weight:700;font-size:${Math.round(size*.46)}px;line-height:1`;
+  if(a.indexOf('data:')===0)return `<span style="${st}"><img alt="" src="${esc(a)}" style="width:100%;height:100%;object-fit:cover"></span>`;
+  return `<span style="${st}">${esc(a||(n?n[0].toUpperCase():'♡'))}</span>`;
+}
+function renderStrip(){
+  const el=$('coupleStrip');
+  const pid=ONLINE?((partner()||{}).uid||''):'partner';
+  if(!ONLINE&&!S.settings.myName&&!S.settings.partnerName&&!avatarOf('local')&&!avatarOf('partner')){el.innerHTML='';return}
+  const names=[profName(me.uid),profName(pid)].filter(Boolean);
+  el.innerHTML=`<div class="strip">${avatarHTML(me.uid,48)}${pid?'<span class="mid">♥&#xFE0E;</span>'+avatarHTML(pid,48):''}</div>${names.length?`<div class="names">${names.map(esc).join(' &amp; ')}</div>`:''}`;
+}
+async function saveName(which,val){
+  val=val.trim();
+  if(ONLINE){
+    if(!val)return;
+    me.name=val;S.settings.names=Object.assign({},S.settings.names,{[me.uid]:val});
+    try{await fb.setDoc(fb.doc(fs,'users',me.uid),{name:val},{merge:true});await db.setSettings({['names.'+me.uid]:val})}catch(e){alert(fbMsg(e))}
+  }else{
+    const k=which==='me'?'myName':'partnerName';
+    S.settings[k]=val;
+    try{await db.setSettings({[k]:val})}catch(e){}
+  }
+  renderAll();renderSettingsBody();
+}
+async function setAvatar(id,val){
+  S.settings.avatars=Object.assign({},S.settings.avatars,{[id]:val});
+  renderSettingsBody();renderAll();
+  try{await db.setSettings(ONLINE?{['avatars.'+id]:val}:{avatars:S.settings.avatars})}catch(e){alert(fbMsg(e))}
+}
+async function pickAvatar(id,file){
+  if(!file)return;
+  try{await setAvatar(id,await compressImage(file,160,28000))}catch(e){alert('No se pudo usar esa imagen.')}
+}
+async function setShared(p){
+  Object.assign(S.settings,p);applyName();renderAll();
+$('cinemaChatInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')sendCinemaMessage()});
+  try{await db.setSettings(p)}catch(e){alert(fbMsg(e))}
+}
+function setTheme(id){PREFS.theme=id;savePrefs();applyTheme();renderSettingsBody()}
+function customTheme(){
+  PREFS.theme='custom';PREFS.bg=$('cBg').value;PREFS.ac=$('cAc').value;savePrefs();applyTheme();
+  document.querySelectorAll('.swatch').forEach(b=>b.classList.remove('sel'));
+}
+function setFs(v){PREFS.fs=v;savePrefs();applyTheme();renderSettingsBody()}
+function setWeek(v){PREFS.week=v;savePrefs();renderCal();renderSettingsBody()}
+
+let setTab='perfil';
+function openSettings(tab){
+  setTab=tab||'perfil';
+  showModal('<h2 style="margin:0 0 4px">Configuración</h2><div class="tabs" id="setTabs"></div><div id="setBody"></div><div style="margin-top:20px"><button class="btn" style="width:100%" onclick="closeModal()">Listo</button></div>');
+  renderSettingsBody();
+}
+function setSetTab(t){setTab=t;renderSettingsBody()}
+function renderSettingsBody(){
+  const t=$('setTabs'),b=$('setBody');if(!t||!b)return;
+  const tabs=[['perfil','Perfil'],['tema','Tema'],['contador','Contador'],['datos',ONLINE?'Cuenta':'Datos']];
+  t.innerHTML=tabs.map(x=>`<button class="${setTab===x[0]?'on':''}" onclick="setSetTab('${x[0]}')">${x[1]}</button>`).join('');
+  b.innerHTML=({perfil:tabPerfil,tema:tabTema,contador:tabContador,datos:tabDatos})[setTab]();
+}
+function profBlock(id,label,which,editable){
+  const av=avatarOf(id),nm=profName(id);
+  let h=`<div class="sethead">${label}</div><div class="prof">${avatarHTML(id,64)}<div class="grow">`;
+  h+=editable?`<input value="${esc(nm)}" placeholder="Nombre" maxlength="30" onchange="saveName('${which}',this.value)">`:`<b>${esc(nm)}</b><div class="sub">Edita su perfil desde su propio celular.</div>`;
+  h+='</div></div>';
+  if(editable)h+=`<div class="emojis">${AV_EMOJIS.map(e=>`<button class="${av===e?'sel':''}" onclick="setAvatar('${id}','${e}')">${e}</button>`).join('')}</div><div class="row" style="margin-top:10px"><label class="btn ghost small" style="margin:0;display:inline-block">📷 Subir foto<input type="file" accept="image/*" style="display:none" onchange="pickAvatar('${id}',this.files[0])"></label><button class="btn ghost small" onclick="setAvatar('${id}','')">Quitar</button></div>`;
+  return h;
+}
+function tabPerfil(){
+  let h=`<div class="profile-card">${profBlock(me.uid,'Mi perfil','me',true)}<div class="sethead" style="margin-top:14px">Foto o avatar</div><div class="emojis">${AV_EMOJIS.map(e=>`<button class="${avatarOf(me.uid)===e?'sel':''}" onclick="setAvatar('${me.uid}','${e}')">${e}</button>`).join('')}</div><div class="row" style="margin-top:10px"><label class="btn ghost small" style="margin:0;display:inline-block">📷 Subir foto<input type="file" accept="image/*" style="display:none" onchange="pickAvatar('${me.uid}',this.files[0])"></label><button class="btn ghost small" onclick="setAvatar('${me.uid}','')">Quitar</button></div></div>`;
+  const pid=ONLINE?((partner()||{}).uid||''):'partner';
+  if(pid){
+    const pn=profName(pid)||'Tu pareja';
+    h+=`<div class="profile-card"><div class="sethead">Perfil de tu pareja</div><div class="prof">${avatarHTML(pid,64)}<div class="grow"><b>${esc(pn)}</b><div class="sub">Este perfil es de tu pareja.</div><span class="profile-lock">🔒 Solo puede editarlo ella/él</span></div></div></div>`;
+  }else h+='<div class="profile-card"><div class="sethead">Perfil de tu pareja</div><p class="sub">Tu pareja aparecerá aquí cuando se una con el código.</p></div>';
+  h+='<small class="note">Puedes personalizar tu perfil. El perfil de tu pareja es de solo lectura y no podrás modificar su nombre ni foto.</small>';
+  return h;
+}
+function tabTema(){
+  const cur=PREFS.theme,t=THEMES.find(x=>x.id===cur)||{bg:PREFS.bg||'#faf8fc',ac:PREFS.ac||'#8665a2'};
+  return `<div class="sethead">Colores de la app</div><div class="swgrid">${THEMES.map(x=>`<button class="swatch ${cur===x.id?'sel':''}" onclick="setTheme('${x.id}')"><span class="chip" style="background:${x.bg}"><i style="background:${x.ac}"></i></span>${x.n}</button>`).join('')}</div>
+  <div class="sethead">Personalizado</div><div class="colorrow"><div><label>Fondo</label><input type="color" id="cBg" value="${t.bg}" oninput="customTheme()"></div><div><label>Acento (botones y títulos)</label><input type="color" id="cAc" value="${t.ac}" oninput="customTheme()"></div></div>
+  <div class="sethead">Tamaño de letra</div><div class="segs">${[[1,'Normal'],[1.12,'Grande'],[1.25,'Muy grande']].map(x=>`<button class="${PREFS.fs===x[0]?'sel':''}" onclick="setFs(${x[0]})">${x[1]}</button>`).join('')}</div>
+  <small class="note">El tema y el tamaño de letra se guardan solo en este celular: cada uno puede elegir los suyos.</small>`;
+}
+function tabContador(){
+  const st=S.settings;
+  return `<div class="sethead">Nuestro espacio</div>
+  <label>Nombre de la app</label><input value="${esc(st.appName||'')}" maxlength="30" onchange="setShared({appName:this.value.trim()||'Nuestro espacio'})">
+  <label>Fecha de inicio</label><input type="date" value="${esc(st.startDate||'')}" onchange="setShared({startDate:this.value})">
+  <label>Hora de inicio (opcional)</label><input type="time" value="${esc(st.startTime||'')}" onchange="setShared({startTime:this.value})">
+  <small class="note">El contador, las horas y los aniversarios se calculan desde esta fecha y hora${ONLINE?' y los ven los dos':''}.</small>
+  <label class="switch"><input type="checkbox" ${st.countFirst?'checked':''} onchange="setShared({countFirst:this.checked})"><span>Contar el primer día como día 1</span></label>
+  <label class="switch"><input type="checkbox" ${st.breakdown!==false?'checked':''} onchange="setShared({breakdown:this.checked})"><span>Mostrar también en años, meses y días</span></label>
+  <label class="switch"><input type="checkbox" ${st.monthly!==false?'checked':''} onchange="setShared({monthly:this.checked})"><span>Contar también los mesversarios</span></label>
+  <div class="sethead">Calendario</div><label>La semana empieza en</label>
+  <div class="segs">${[[1,'Lunes'],[0,'Domingo']].map(x=>`<button class="${PREFS.week===x[0]?'sel':''}" onclick="setWeek(${x[0]})">${x[1]}</button>`).join('')}</div>`;
+}
+function tabDatos(){
+  if(ONLINE)return `<div class="sethead">Código de nuestro espacio</div><div class="code" style="font-size:18px">${esc(cid)}</div><button class="btn ghost small" onclick="shareCode('${esc(cid)}')">Compartir código</button><div class="sethead">Sesión</div><p class="sub">Tus datos están en la nube y se sincronizan solos; no hace falta hacer copias.</p><button class="btn ghost" onclick="logout()">Cerrar sesión</button>`;
+  return `<div class="sethead">Copia de seguridad</div><p class="sub">Tus cartas, fechas, planes y recuerdos se guardan solo en este celular. Descarga una copia de vez en cuando para no perderlos si cambias de teléfono o se borran los datos del navegador.</p>
+  <div class="row"><button class="btn secondary grow" onclick="downloadBackup()">⬇ Descargar copia</button><label class="btn ghost grow" style="margin:0;text-align:center">⬆ Restaurar<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0])"></label></div>`;
+}
+function downloadBackup(){
+  const b=new Blob([db.exportAll()],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='nuestro-espacio-'+todayStr()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+async function importBackup(file){
+  if(!file)return;
+  if(!confirm('Esto reemplaza los datos actuales de este celular con los de la copia. ¿Continuar?'))return;
+  try{await db.importAll(await file.text());alert('Copia restaurada ♡');applyName();renderAll()}catch(e){alert('No se pudo restaurar: '+(e.message||e))}
+}
+function ymdText(st){
+  if(todayN()<parseN(st))return '';
+  const [y,m,d]=st.split('-').map(Number),n=new Date();
+  let tm=(n.getFullYear()-y)*12+(n.getMonth()+1-m);if(n.getDate()<d)tm--;
+  const ay=y+Math.floor((m-1+tm)/12),am=(m-1+tm)%12,dim=new Date(Date.UTC(ay,am+1,0)).getUTCDate();
+  const D=todayN()-Date.UTC(ay,am,Math.min(d,dim))/864e5,Y=Math.floor(tm/12),M=tm%12,p=[];
+  if(Y)p.push(Y+(Y===1?' año':' años'));
+  if(M)p.push(M+(M===1?' mes':' meses'));
+  if(D)p.push(D+(D===1?' día':' días'));
+  if(!p.length)return '¡Hoy empieza todo! ♡';
+  return p.length>1?p.slice(0,-1).join(', ')+' y '+p[p.length-1]:p[0];
+}
+
+/* ============ Fechas y aniversarios automáticos ============ */
+const MILESTONES=[100,200,300,400,500,600,700,800,900,1000,1500,2000,2500,3000,3650];
+function upcoming(){
+  const t=todayN(),out=[],st=S.settings.startDate;
+  if(st){
+    const [y,m,d]=st.split('-').map(Number),sN=parseN(st);
+    MILESTONES.forEach(k=>{const n=sN+k-dayOffset();if(n>=t)out.push({title:k.toLocaleString('es')+' días juntos',n,icon:'✦'})});
+    const now=new Date();
+    for(let i=0;i<14;i++){
+      const mm=now.getMonth()+i,yy=now.getFullYear()+Math.floor(mm/12),mo=mm%12;
+      const last=new Date(Date.UTC(yy,mo+1,0)).getUTCDate();
+      const n=Date.UTC(yy,mo,Math.min(d,last))/864e5;
+      const months=(yy-y)*12+(mo-(m-1));
+      if(n<t||months<=0)continue;
+      const isYear=months%12===0;
+      if(!isYear&&S.settings.monthly===false)continue;
+      out.push({title:isYear?(months/12)+(months===12?' año juntos':' años juntos'):months+(months===1?' mes juntos':' meses juntos'),n,icon:isYear?'♡':'✧'});
+    }
+  }
+  const mt=S.settings.meet;
+  if(mt&&mt.date&&parseN(mt.date)>=t)out.push({title:'Vernos ♡'+(mt.place?' · '+mt.place:''),n:parseN(mt.date),icon:'♥',meet:true});
+  S.events.forEach(e=>{
+    if(!e.date)return;
+    let n=parseN(e.date);
+    if(n<t&&e.yearly){const [,mo,dd]=e.date.split('-').map(Number);const yr=new Date().getFullYear();n=Date.UTC(yr,mo-1,dd)/864e5;if(n<t)n=Date.UTC(yr+1,mo-1,dd)/864e5}
+    if(n>=t)out.push({title:e.title,n,icon:'★'});
+  });
+  return out.sort((a,b)=>a.n-b.n);
+}
+function addEvent(date){
+  showModal(`<h3>Nueva fecha</h3><label>Nombre</label><input id="evTitle" placeholder="Cumpleaños, primer viaje..."><label>Fecha</label><input id="evDate" type="date" value="${esc(date||'')}"><label class="switch"><input type="checkbox" id="evYearly"><span>Se repite cada año</span></label><label>Nota (opcional)</label><textarea id="evNote"></textarea><button class="btn" onclick="saveEvent()">Guardar fecha</button>`);
+}
+async function saveEvent(){
+  const title=$('evTitle').value.trim(),date=$('evDate').value;
+  if(!title||!date)return alert('Completa el nombre y la fecha.');
+  await db.add('events',{title,date,note:$('evNote').value,yearly:$('evYearly').checked,by:me.uid});
+  closeModal();
+}
+async function removeEvent(id){if(confirm('¿Quitar esta fecha?'))await db.remove('events',id)}
+
+/* ============ Calendario con corazones ============ */
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+let calY=new Date().getFullYear(),calM=new Date().getMonth();
+function monthMarkers(y,mo){
+  const map={},dim=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
+  const add=(d,title,kind,x)=>{(map[d]=map[d]||[]).push(Object.assign({title,kind},x))};
+  const first=Date.UTC(y,mo,1)/864e5,last=Date.UTC(y,mo+1,0)/864e5,st=S.settings.startDate;
+  if(st){
+    const [sy,sm,sd]=st.split('-').map(Number),sN=parseN(st),months=(y-sy)*12+(mo-(sm-1)),day=Math.min(sd,dim);
+    if(months===0)add(day,'Nuestro comienzo ♡','auto');
+    else if(months>0){
+      if(months%12===0)add(day,(months/12)+(months===12?' año juntos':' años juntos'),'auto');
+      else if(S.settings.monthly!==false)add(day,months+(months===1?' mes juntos':' meses juntos'),'auto');
+    }
+    MILESTONES.forEach(k=>{const n=sN+k-dayOffset();if(n>=first&&n<=last)add(new Date(n*864e5).getUTCDate(),k.toLocaleString('es')+' días juntos','auto')});
+  }
+  S.events.forEach(e=>{
+    if(!e.date)return;
+    const [ey,em,ed]=e.date.split('-').map(Number);
+    if(ey===y&&em-1===mo)add(ed,e.title,'event');
+    else if(e.yearly&&em-1===mo&&y>ey)add(Math.min(ed,dim),e.title,'event');
+  });
+  const mt=S.settings.meet;
+  if(mt&&mt.date){
+    const [my,mm,md]=mt.date.split('-').map(Number);
+    if(my===y&&mm-1===mo){
+      const lbl=(mt.place?' · '+mt.place:'');
+      if(parseN(mt.date)>=todayN())add(md,'Vernos ♡'+lbl,'event');
+      else if(!S.activities.some(a=>a.auto==='meet'&&a.date===mt.date))add(md,'Nos vimos ♡'+lbl,'act',{src:'meet'});
+    }
+  }
+  S.items.forEach(p=>{
+    if(!p.done||!p.doneDate)return;
+    const [py,pm,pd]=p.doneDate.split('-').map(Number);
+    if(py===y&&pm-1===mo)add(pd,listDef(p.list).done+': '+p.title,'act',{src:'item'});
+  });
+  S.activities.forEach(a=>{
+    if(!a.date)return;
+    const [ay,am,ad]=a.date.split('-').map(Number);
+    if(ay===y&&am-1===mo)add(ad,a.title,'act',{id:a.id,src:'activity'});
+  });
+  S.plans.forEach(p=>{
+    if(!p.done||!p.doneDate)return;
+    const [py,pm,pd]=p.doneDate.split('-').map(Number);
+    if(py===y&&pm-1===mo)add(pd,'Plan cumplido: '+p.title,'act',{src:'plan'});
+  });
+  return map;
+}
+function renderCal(){
+  $('calTitle').textContent=MESES[calM][0].toUpperCase()+MESES[calM].slice(1)+' '+calY;
+  const map=monthMarkers(calY,calM),t=todayN();
+  const wk=PREFS.week===0?0:1,firstDow=(new Date(Date.UTC(calY,calM,1)).getUTCDay()-wk+7)%7,dim=new Date(Date.UTC(calY,calM+1,0)).getUTCDate();
+  let h=(wk===1?['L','M','M','J','V','S','D']:['D','L','M','M','J','V','S']).map(x=>`<div class="dow">${x}</div>`).join('');
+  for(let i=0;i<firstDow;i++)h+='<div></div>';
+  for(let d=1;d<=dim;d++){
+    const ms=map[d]||[],big=ms.filter(m=>m.kind!=='act'),cls=big.some(m=>m.kind==='event')?'ev':big.length?'au':'',act=ms.some(m=>m.kind==='act');
+    h+=`<button class="day ${cls} ${Date.UTC(calY,calM,d)/864e5===t?'today':''}" onclick="openDay(${d})"><span class="heart">♥&#xFE0E;</span><span class="num">${d}${act?'<i class="dot">♥&#xFE0E;</i>':''}</span></button>`;
+  }
+  $('calGrid').innerHTML=h;
+}
+function calMove(dir){calM+=dir;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}renderCal()}
+function calToday(){const n=new Date();calY=n.getFullYear();calM=n.getMonth();renderCal()}
+function openDay(d){
+  const ms=monthMarkers(calY,calM)[d]||[];
+  const ds=calY+'-'+String(calM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  const phs=S.photos.filter(p=>p.date===ds),phHTML=phs.length?`<div class="thumbs">${phs.map(p=>`<button onclick="openPhoto('${esc(p.id)}')"><img alt="" src="${esc(photoSrc(p,200))}"></button>`).join('')}</div>`:'';
+  const icon=m=>m.kind==='event'?'♥ ':m.kind==='auto'?'♡ ':'<span style="color:#e5254d">♥</span> ';
+  showModal(`<h3>${fmtN(parseN(ds),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h3>${ms.length?ms.map(m=>`<div class="item row between"><b>${icon(m)}${esc(m.title)}</b>${m.src==='activity'?`<button class="iconbtn" style="width:32px;height:32px" onclick="removeActivity('${esc(m.id)}')">×</button>`:''}</div>`).join(''):'<p class="sub">No hay nada marcado este día.</p>'}${phHTML}<div class="row" style="margin-top:12px"><button class="btn secondary grow" onclick="addEvent('${ds}')">♥ Día especial</button><button class="btn grow" onclick="addActivity('${ds}')">＋ Actividad</button></div>`);
+}
+function addActivity(date){
+  showModal(`<h3>Registrar una actividad</h3><label>¿Qué hicieron?</label><input id="actTitle" placeholder="Fuimos al cine, cocinamos juntos..."><label>Día</label><input id="actDate" type="date" value="${esc(date||todayStr())}"><button class="btn" style="margin-top:12px" onclick="saveActivity()">Guardar actividad</button>`);
+}
+async function saveActivity(){
+  const title=$('actTitle').value.trim(),date=$('actDate').value;
+  if(!title||!date)return alert('Escribe qué hicieron y el día.');
+  await db.add('activities',{title,date,by:me.uid});
+  closeModal();
+}
+async function removeActivity(id){if(confirm('¿Quitar esta actividad?')){await db.remove('activities',id);closeModal()}}
+
+/* ============ Distancia automática ============ */
+const partner=()=>{const n=S.settings.names||{};const u=Object.keys(n).find(k=>k!==me.uid);return u?{uid:u,name:n[u]}:null};
+const nameOf=uid=>!ONLINE?'':uid===me.uid?me.name:((S.settings.names||{})[uid]||'Tu pareja');
+const shareKey=()=>'share_loc_'+me.uid;
+const sharingOn=()=>localStorage.getItem(shareKey())==='1';
+function distInfo(){
+  if(!ONLINE)return{state:'local'};
+  const p=partner();if(!p)return{state:'nopartner'};
+  const a=S.locs[me.uid],b=S.locs[p.uid];
+  const mine=!!(a&&a.sharing&&a.lat!=null),theirs=!!(b&&b.sharing&&b.lat!=null);
+  if(mine&&theirs)return{state:'ok',km:hav(a,b),ts:Math.min(a.ts,b.ts),p};
+  if(theirs)return{state:'needme',p};
+  if(mine)return{state:'needthem',p};
+  return{state:'none',p};
+}
+function distText(i){
+  switch(i.state){
+    case'local':return{big:'—',small:'La distancia se calcula sola con la ubicación de ambos. Para activarla, conecta Firebase (ver SETUP.md).'};
+    case'nopartner':return{big:'—',small:'Cuando tu pareja se una con el código, aquí verán la distancia entre ustedes.'};
+    case'ok':return{big:i.km<0.1?'Juntos ♡':fmtKm(i.km),small:'entre tú y '+esc(i.p.name)+' · actualizado '+ago(i.ts)};
+    case'needme':return{big:'—',small:esc(i.p.name)+' ya comparte su ubicación. Activa la tuya para ver la distancia.'};
+    case'needthem':return{big:'—',small:'Falta que '+esc(i.p.name)+' active compartir su ubicación.'};
+    default:return{big:'—',small:'Activen «Compartir mi ubicación» en los dos celulares para ver cuánto los separa.'};
+  }
+}
+let watchId=null,lastW={t:0,lat:0,lng:0};
+function startWatch(){
+  if(!ONLINE||watchId!==null)return;
+  if(!navigator.geolocation){alert('Este dispositivo no permite usar la ubicación.');return}
+  lastW={t:0,lat:0,lng:0};
+  watchId=navigator.geolocation.watchPosition(p=>{
+    const lat=+p.coords.latitude.toFixed(3),lng=+p.coords.longitude.toFixed(3),now=Date.now();
+    if(now-lastW.t>120000||hav({lat,lng},lastW)>0.15){lastW={t:now,lat,lng};db.setLocation({lat,lng,ts:now,sharing:true}).catch(console.error)}
+  },e=>{
+    if(e.code===1){localStorage.setItem(shareKey(),'0');stopWatch();renderAll();alert('Permiso de ubicación denegado. Actívalo en los ajustes del navegador o del teléfono.')}
+  },{enableHighAccuracy:false,maximumAge:60000,timeout:30000});
+}
+function stopWatch(){if(watchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(watchId);watchId=null}
+async function toggleShare(on){
+  localStorage.setItem(shareKey(),on?'1':'0');
+  if(on)startWatch();
+  else{stopWatch();try{await db.setLocation({lat:null,lng:null,ts:Date.now(),sharing:false})}catch(e){}}
+  renderAll();
+}
+
+/* ============ Mini juego en pareja ============ */
+const QUIZ=[['¿Una tarde de películas o salir a caminar?','🎬 Películas','🚶 Caminar'],['¿Pizza o hamburguesa?','🍕 Pizza','🍔 Hamburguesa'],['¿Atardecer o noche de estrellas?','🌇 Atardecer','🌌 Estrellas'],['¿Un viaje espontáneo o planearlo todo?','🧭 Espontáneo','🗺️ Planearlo'],['¿Playa o montaña?','🏖️ Playa','⛰️ Montaña'],['¿Desayuno en la cama o cena a la luz de las velas?','🥐 Desayuno','🕯️ Cena'],['¿Café o té?','☕ Café','🍵 Té'],['¿Mensaje largo o audio?','✉️ Mensaje','🎙️ Audio'],['¿Cocinar juntos o pedir delivery?','🍳 Cocinar','🛵 Delivery'],['¿Dulce o salado?','🍰 Dulce','🥨 Salado'],['¿Madrugar o trasnochar?','🌅 Madrugar','🌙 Trasnochar'],['¿Un regalo sorpresa o uno que elijas tú?','🎁 Sorpresa','🛍️ Elegido'],['¿Bailar en casa o salir a bailar?','🏠 En casa','💃 Salir'],['¿Perro o gato?','🐶 Perro','🐱 Gato'],['¿Verano o invierno?','☀️ Verano','❄️ Invierno'],['¿Helado o postre caliente?','🍦 Helado','🍮 Caliente'],['¿Foto o video para guardar un recuerdo?','📸 Foto','🎥 Video'],['¿Cita en casa o cita afuera?','🛋️ En casa','🌆 Afuera'],['¿Música suave o música con ritmo?','🎻 Suave','🎸 Con ritmo'],['¿Leer juntos o ver una serie?','📖 Leer','📺 Serie'],['¿Ciudad o campo para vivir?','🏙️ Ciudad','🌾 Campo'],['¿Abrazo largo o beso sorpresa?','🤗 Abrazo','💋 Beso'],['¿Postre para compartir o uno para cada uno?','🥄 Compartir','🍨 Cada uno'],['¿Hablar de todo o disfrutar el silencio juntos?','💬 Hablar','🤫 Silencio']];
+let quizView=null;
+const qAns=i=>S.quiz['q'+i]||{};
+function bothDone(i){const p=partner(),a=qAns(i);return !!(p&&a[me.uid]!==undefined&&a[p.uid]!==undefined)}
+function firstOpen(from){for(let k=0;k<QUIZ.length;k++){const i=(from+k)%QUIZ.length;if(!bothDone(i))return i}return null}
+function renderQuiz(){
+  const box=$('quizBox');
+  if(!ONLINE){box.innerHTML='<p class="sub">Para jugar en pareja y que las respuestas se comparen solas, conecta Firebase (ver SETUP.md).</p>';return}
+  const p=partner();
+  if(!p){box.innerHTML='<p class="sub">Cuando tu pareja se una, podrán responder preguntas y ver si coinciden.</p>';return}
+  let done=0,match=0;
+  QUIZ.forEach((_,i)=>{if(bothDone(i)){done++;const a=qAns(i);if(a[me.uid]===a[p.uid])match++}});
+  const stats=done?`<p class="sub">Han coincidido en ${match} de ${done} pregunta${done>1?'s':''} ♡</p>`:'';
+  if(quizView===null)quizView=firstOpen(0);
+  const i=quizView;
+  if(i===null){box.innerHTML='<p>¡Respondieron todas las preguntas! ♡</p>'+stats;return}
+  const q=QUIZ[i],a=qAns(i),mine=a[me.uid],theirs=a[p.uid];
+  let status='';
+  if(mine!==undefined&&theirs===undefined)status=`<div class="res">Esperando a ${esc(p.name)}…</div>`;
+  if(mine!==undefined&&theirs!==undefined)status=`<div class="res">${esc(me.name)}: ${esc(q[1+mine])}<br>${esc(p.name)}: ${esc(q[1+theirs])}<br><b>${mine===theirs?'¡Coincidieron! ♡':'Piensan distinto, ¡a conversarlo!'}</b></div><div style="margin-top:12px"><button class="btn ghost small" onclick="nextQuiz()">Siguiente pregunta</button></div>`;
+  box.innerHTML=`<p>${esc(q[0])}</p><div class="stack">${[0,1].map(c=>`<button class="btn secondary quizbtn ${mine===c?'mine':''}" ${mine!==undefined?'disabled':''} onclick="answerQuiz(${c})">${esc(q[1+c])}</button>`).join('')}</div>${status}${stats}`;
+}
+async function answerQuiz(c){if(quizView===null)return;try{await db.answerQuiz('q'+quizView,c)}catch(e){alert(fbMsg(e))}}
+function nextQuiz(){quizView=firstOpen((quizView||0)+1);renderQuiz()}
+
+/* ============ Cartitas ============ */
+let recorder=null,recTimer=null,audioBlob=null;
+function newLetter(){
+  audioBlob=null;
+  showModal(`<h3>Crear una cartita ✉</h3><label>Título del sobre</label><input id="letterTitle" placeholder="Una sorpresa para ti"><label>Mensaje</label><textarea id="letterBody" placeholder="Escribe tu mensaje..."></textarea><label>Audio: grábalo aquí (máx. 1 min) o adjunta uno corto</label><div class="row"><button class="btn secondary" id="recordBtn" onclick="toggleRecord()">● Grabar audio</button><span id="recordStatus" class="sub"></span></div><input id="audioFile" type="file" accept="audio/*" style="margin-top:8px"><div id="audioPreview"></div><label>Foto (opcional)</label><input id="letterPhoto" type="file" accept="image/*"><div id="photoPreview"></div><small class="note">${IK_ON?'La foto se sube a ImageKit y la carta guarda solo su enlace.':'Sin ImageKit configurado, la foto se reduce y se guarda dentro de la carta.'} El audio tiene un límite de tamaño.</small><button class="btn" id="saveLetterBtn" style="margin-top:14px" onclick="saveLetter()">Guardar carta</button>`);
+  $('audioFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>450000){alert('Ese audio es muy pesado (máx. ~450 KB). Graba uno aquí o usa uno más corto.');e.target.value='';return}audioBlob=f;previewAudio(f)};
+  $('letterPhoto').onchange=e=>{const f=e.target.files[0];$('photoPreview').innerHTML=f?`<img style="width:100%;border-radius:14px;margin-top:8px" src="${URL.createObjectURL(f)}">`:''};
+}
+function previewAudio(b){$('audioPreview').innerHTML=b?`<audio class="audio-preview" controls src="${URL.createObjectURL(b)}"></audio>`:''}
+async function toggleRecord(){
+  const btn=$('recordBtn');
+  if(recorder&&recorder.state==='recording'){recorder.stop();return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const chunks=[];
+    recorder=new MediaRecorder(stream,{audioBitsPerSecond:32000});
+    recorder.ondataavailable=e=>chunks.push(e.data);
+    recorder.onstop=()=>{
+      clearTimeout(recTimer);
+      stream.getTracks().forEach(t=>t.stop());
+      audioBlob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+      if($('recordBtn')){$('recordBtn').textContent='● Grabar de nuevo';$('recordStatus').textContent='Grabación lista';previewAudio(audioBlob)}
+    };
+    recorder.start();
+    btn.textContent='■ Detener';$('recordStatus').textContent='Grabando…';
+    recTimer=setTimeout(()=>{if(recorder&&recorder.state==='recording')recorder.stop()},60000);
+  }catch(e){alert('No se pudo acceder al micrófono. Revisa los permisos del navegador o del teléfono.')}
+}
+const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+function compressImage(file,max,limit){
+  return new Promise((res,rej)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k);
+      const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      let q=.72,d=c.toDataURL('image/jpeg',q);
+      while(d.length>(limit||300000)&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}
+      URL.revokeObjectURL(url);res(d);
+    };
+    img.onerror=()=>rej(new Error('No se pudo leer la imagen'));
+    img.src=url;
+  });
+}
+/* Sube una imagen (data URL) a ImageKit y devuelve {url,fileId}. La firma la pide a tu endpoint (IMAGEKIT.md). */
+async function uploadToImageKit(dataUrl,name){
+  const ar=await fetch(IK.authEndpoint);
+  if(!ar.ok)throw new Error('No se pudo obtener la firma de subida ('+ar.status+')');
+  const a=await ar.json();
+  const blob=await (await fetch(dataUrl)).blob();
+  const fd=new FormData();
+  fd.append('file',blob,name);
+  fd.append('fileName',name);
+  fd.append('publicKey',IK.publicKey);
+  fd.append('signature',a.signature);
+  fd.append('expire',a.expire);
+  fd.append('token',a.token);
+  fd.append('useUniqueFileName','true');
+  if(IK.folder)fd.append('folder',IK.folder);
+  const r=await fetch('https://upload.imagekit.io/api/v1/files/upload',{method:'POST',body:fd});
+  if(!r.ok)throw new Error('ImageKit rechazó la subida: '+(await r.text()).slice(0,120));
+  const j=await r.json();
+  return{url:j.url,fileId:j.fileId};
+}
+const photoSrc=(p,w)=>p.url?p.url+(p.url.indexOf('?')>-1?'&':'?')+'tr=w-'+(w||900):p.data;
+async function saveLetter(){
+  const btn=$('saveLetterBtn');btn.disabled=true;
+  try{
+    const letter={title:$('letterTitle').value.trim()||'Una cartita',body:$('letterBody').value,ts:Date.now(),by:me.uid,readBy:[me.uid],audio:null,photo:null};
+    if(audioBlob){const d=await blobToData(audioBlob);if(d.length>650000)throw new Error('audio');letter.audio={type:audioBlob.type||'audio/webm',data:d}}
+    const photo=$('letterPhoto').files[0];
+    if(photo){
+      if(IK_ON)letter.photo=await uploadToImageKit(await compressImage(photo,1600,1500000),'carta-'+Date.now()+'.jpg');
+      else letter.photo={data:await compressImage(photo,900)};
+    }
+    if(JSON.stringify(letter).length>950000)throw new Error('size');
+    await db.add('letters',letter);
+    closeModal();
+  }catch(e){
+    btn.disabled=false;
+    alert(e.message==='audio'||e.message==='size'?'La carta es demasiado pesada para sincronizarse. Usa un audio más corto o quita la foto.':'No se pudo guardar la carta: '+(e.message||e));
+  }
+}
+let lettersAll=false;
+function renderLetters(){
+  const el=$('lettersList');
+  const list=S.letters.slice().sort((a,b)=>b.ts-a.ts),shown=lettersAll?list:list.slice(0,3);
+  el.innerHTML=shown.length?shown.map(l=>{
+    const isNew=ONLINE&&l.by!==me.uid&&!(l.readBy||[]).includes(me.uid);
+    const from=ONLINE?(l.by===me.uid?'De ti':'De '+esc(nameOf(l.by))):'';
+    return `<div class="item" onclick="openLetter('${esc(l.id)}')"><div class="row between"><span class="tag ${isNew?'new':''}">${isNew?'Nueva':'Sobre privado'}</span><span class="sub">${new Date(l.ts).toLocaleDateString('es')}</span></div><h3 style="margin-top:9px">${esc(l.title)}</h3><p class="sub">${from?from+' · ':''}Toca para abrir ♡${l.audio?' · Audio':''}${l.photo?' · Foto':''}</p></div>`;
+  }).join(''):'<div class="empty">Todavía no hay cartas.<br>¡Puedes crear la primera!</div>';
+  const more=$('lettersMore');
+  if(list.length>3){more.classList.remove('hidden');more.textContent=lettersAll?'Ver menos':'Ver todas ('+list.length+')'}else more.classList.add('hidden');
+}
+function toggleLetters(){lettersAll=!lettersAll;renderLetters()}
+function openLetter(id){
+  const l=S.letters.find(x=>x.id===id);if(!l)return;
+  if(ONLINE&&l.by!==me.uid&&!(l.readBy||[]).includes(me.uid))db.update('letters',id,{readBy:(l.readBy||[]).concat(me.uid)}).catch(()=>{});
+  const mineL=!ONLINE||l.by===me.uid;
+  showModal(`<div class="letter-envelope"><div class="seal">✉</div><span class="tag">${ONLINE?'De '+esc(l.by===me.uid?'ti':nameOf(l.by)):'Carta'}</span><h2>${esc(l.title)}</h2></div><p style="white-space:pre-wrap">${esc(l.body||'')}</p>${l.audio?`<audio controls class="audio-preview" src="${l.audio.data}"></audio>`:''}${l.photo?`<img src="${esc(photoSrc(l.photo))}" style="width:100%;border-radius:14px;margin-top:10px">`:''}${mineL?`<button class="btn ghost" style="margin-top:14px" onclick="deleteLetter('${esc(id)}')">Eliminar carta</button>`:''}`);
+}
+async function deleteLetter(id){if(confirm('¿Eliminar esta carta?')){await db.remove('letters',id);closeModal()}}
+
+/* ============ Listas compartidas ============ */
+const LISTS=[
+ {id:'plans',n:'Planes',e:'☷',hint:'Ideas que algún día, o pronto, quieren hacer.',ph:'Ej. Probar un postre nuevo',done:'Realizado'},
+ {id:'pelis',n:'Películas',e:'🎬',hint:'Películas y series para ver juntos, aunque sea a distancia.',ph:'Ej. Una serie para ver a la vez',done:'Vista'},
+ {id:'comida',n:'Comida',e:'🍽️',hint:'Restaurantes y platos que quieren probar cuando se vean.',ph:'Ej. Ese restaurante de ramen',done:'Probado'},
+ {id:'musica',n:'Música',e:'🎵',hint:'Canciones y artistas para compartir.',ph:'Ej. Canción – Artista',done:'Escuchada'},
+ {id:'regalos',n:'Regalos',e:'🎁',hint:'Ideas de regalos y cosas que les gustaría tener.',ph:'Ej. Un libro que quiere',done:'Conseguido'}
+];
+let curList='plans';
+const listDef=id=>LISTS.find(l=>l.id===id)||LISTS[0];
+const colFor=l=>l==='plans'?'plans':'items';
+const itemsOf=l=>l==='plans'?S.plans:S.items.filter(i=>i.list===l);
+const todayStr=()=>ymdOf(Date.now());
+function renderPlans(){
+  const el=$('plansList');if(!el)return;
+  const d=listDef(curList);
+  $('listTabs').innerHTML=LISTS.map(l=>`<button class="${l.id===curList?'on':''}" onclick="setList('${l.id}')">${l.e} ${l.n}</button>`).join('');
+  $('listHint').textContent=d.hint;
+  const list=itemsOf(curList).slice().sort((a,b)=>((a.done?1:0)-(b.done?1:0))||((a.ts||0)-(b.ts||0)));
+  el.innerHTML=list.length?list.map(p=>`<div class="item"><div class="row"><input style="width:22px;height:22px" type="checkbox" ${p.done?'checked':''} onchange="toggleItem('${esc(p.id)}')"><div class="grow"><b style="${p.done?'text-decoration:line-through;opacity:.55':''}">${esc(p.title)}</b>${p.note?`<div class="sub">${esc(p.note)}</div>`:''}<div class="sub">${p.done?d.done:esc(p.category||'Pendiente')}${ONLINE&&p.by?' · '+esc(nameOf(p.by)):''}</div></div><button class="iconbtn" style="width:32px;height:32px" onclick="removeItem('${esc(p.id)}')">×</button></div></div>`).join(''):'<div class="empty">Esta lista está vacía por ahora.</div>';
+}
+function setList(id){curList=id;renderPlans()}
+function newItem(){
+  const d=listDef(curList);
+  showModal(`<h3>Añadir a ${d.e} ${d.n}</h3><label>${curList==='plans'?'¿Qué quieren hacer?':'¿Qué quieren agregar?'}</label><input id="itTitle" maxlength="80" placeholder="${esc(d.ph)}">${curList==='plans'?'<label>Tipo</label><select id="itCat"><option>Algún día</option><option>Planeado</option></select>':''}<label>Nota o enlace (opcional)</label><input id="itNote" maxlength="200"><button class="btn" style="margin-top:12px" onclick="saveItem()">Guardar</button>`);
+}
+async function saveItem(){
+  const title=$('itTitle').value.trim();if(!title)return alert('Escribe algo para agregar.');
+  const o={title,note:$('itNote').value.trim(),done:false,by:me.uid,ts:Date.now()};
+  if(curList==='plans')o.category=$('itCat').value;else o.list=curList;
+  await db.add(colFor(curList),o);closeModal();
+}
+async function toggleItem(id){
+  const x=itemsOf(curList).find(i=>i.id===id);
+  if(x)await db.update(colFor(curList),id,{done:!x.done,doneDate:!x.done?todayStr():null});
+}
+async function removeItem(id){await db.remove(colFor(curList),id)}
+function pickRandom(){
+  const pend=itemsOf(curList).filter(i=>!i.done);
+  if(!pend.length)return alert('No hay nada pendiente en esta lista.');
+  const x=pend[Math.floor(Math.random()*pend.length)];
+  showModal(`<h3>🎲 Les toca…</h3><div class="letter-envelope"><h2 style="margin:0">${esc(x.title)}</h2>${x.note?`<p class="sub">${esc(x.note)}</p>`:''}</div><div class="row" style="margin-top:14px"><button class="btn ghost grow" onclick="pickRandom()">Otra</button><button class="btn grow" onclick="closeModal()">Listo ♡</button></div>`);
+}
+async function saveMemory(){
+  const t=$('memoryText').value.trim();if(!t)return;
+  await db.add('memories',{text:t,ts:Date.now(),by:me.uid});$('memoryText').value='';
+}
+function renderMemories(){
+  const list=S.memories.slice().sort((a,b)=>b.ts-a.ts);
+  $('memoryList').innerHTML=list.map(m=>`<div class="item"><p style="white-space:pre-wrap">${esc(m.text)}</p><small class="sub">${new Date(m.ts).toLocaleDateString('es')}${ONLINE&&m.by?' · '+esc(nameOf(m.by)):''}</small></div>`).join('');
+}
+
+/* ============ Próximo encuentro ============ */
+async function archiveMeet(old){
+  if(old&&old.date&&parseN(old.date)<=todayN()&&!S.activities.some(a=>a.auto==='meet'&&a.date===old.date)){
+    try{await db.add('activities',{title:'Nos vimos ♡'+(old.place?' · '+old.place:''),date:old.date,by:me.uid,auto:'meet'})}catch(e){}
+  }
+}
+function openMeet(){
+  const m=S.settings.meet||{};
+  showModal(`<h3>Próximo encuentro 💜</h3><label>¿Cuándo se ven?</label><input type="date" id="meetDate" value="${esc(m.date&&parseN(m.date)>=todayN()?m.date:'')}" min="${todayStr()}"><label>¿Dónde? (opcional)</label><input id="meetPlace" maxlength="40" value="${esc(m.place||'')}" placeholder="En Lima, en tu casa..."><div class="row" style="margin-top:14px"><button class="btn grow" onclick="saveMeet()">Guardar</button>${m.date?'<button class="btn ghost" onclick="clearMeet()">Quitar</button>':''}</div><small class="note">Cuando pase la fecha, queda guardada sola en el calendario como "Nos vimos ♡".</small>`);
+}
+async function saveMeet(){
+  const date=$('meetDate').value,place=$('meetPlace').value.trim();
+  if(!date)return alert('Elige la fecha en que se ven.');
+  if(parseN(date)<todayN())return alert('La fecha debe ser hoy o más adelante.');
+  const old=S.settings.meet;
+  await archiveMeet(old);
+  const from=(old&&old.date&&parseN(old.date)<=todayN())?old.date:((old&&old.from)||todayStr());
+  await setShared({meet:{date,place,from}});
+  closeModal();
+}
+async function clearMeet(){
+  await archiveMeet(S.settings.meet);
+  await setShared({meet:null});
+  closeModal();
+}
+function renderMeet(){
+  const el=$('meetCard');if(!el)return;
+  const m=S.settings.meet;
+  if(!m||!m.date){
+    el.className='card';
+    el.innerHTML='<span class="tag">Próximo encuentro</span><h3 style="margin-top:9px">¿Cuándo se ven? 💜</h3><p class="sub" style="margin:0 0 12px">Elige la fecha y la app cuenta los días por ustedes.</p><button class="btn" onclick="openMeet()">Elegir fecha</button>';
+    return;
+  }
+  const n=parseN(m.date),d=n-todayN();
+  const when=fmtN(n,{weekday:'long',day:'numeric',month:'long'})+(m.place?' · '+m.place:'');
+  let big,small,bar='';
+  if(d>1){big=d;small='días para vernos'}
+  else if(d===1){big='Mañana';small='¡Falta solo 1 día!'}
+  else if(d===0){big='¡Hoy!';small='¡Por fin se ven! ♡'}
+  else{big='♡';small='¡Se vieron!'}
+  if(d>0){
+    const from=m.from?parseN(m.from):n-14,tot=Math.max(1,n-from),pct=Math.max(0,Math.min(100,Math.round((todayN()-from)/tot*100)));
+    bar=`<div class="bar"><i style="width:${pct}%"></i></div>`;
+  }
+  el.className='card meet';
+  el.innerHTML=`<div class="eyebrow" style="color:inherit;opacity:.85">Próximo encuentro</div><div class="bigcount">${esc(big)}</div><div style="font-weight:700">${small}</div>${bar}<div class="sub" style="color:inherit;opacity:.85;margin-top:8px">${d<0?'Fue el '+esc(fmtN(n,{day:'numeric',month:'long'}))+'. ¿Ya saben cuándo es la próxima vez?':esc(when)}</div><div style="margin-top:12px"><button class="btn light small" onclick="openMeet()">${d<0?'Elegir próxima fecha':'Cambiar fecha'}</button></div>`;
+}
+
+/* ============ ¿Cómo te sientes hoy? ============ */
+const MOODS=[['🥰','Amor'],['😊','Alegría'],['🤩','Ilusión'],['😌','Calma'],['😴','Cansancio'],['🥺','Extrañándote'],['😔','Tristeza'],['😤','Estrés']];
+const moodLabel=e=>(MOODS.find(m=>m[0]===e)||['',''])[1];
+const moodOf=(uid,date)=>S.moods.find(m=>m.uid===uid&&m.date===date);
+let moodHist=false;
+async function setMood(e){
+  const date=todayStr();
+  try{await db.put('moods',me.uid+'_'+date,{uid:me.uid,date,mood:e,ts:Date.now()})}catch(x){alert(fbMsg(x))}
+}
+async function saveMoodNote(v){
+  const date=todayStr();
+  try{await db.put('moods',me.uid+'_'+date,{uid:me.uid,date,note:v.trim().slice(0,80),ts:Date.now()})}catch(x){alert(fbMsg(x))}
+}
+function toggleMoodHist(){moodHist=!moodHist;renderMood()}
+function histRow(uid,label){
+  let cells='';
+  for(let i=6;i>=0;i--){
+    const n=todayN()-i,ds=new Date(n*864e5).toISOString().slice(0,10),m=moodOf(uid,ds);
+    cells+=`<div class="hc" title="${esc(m&&m.mood?moodLabel(m.mood):'')}"><small>${esc(fmtN(n,{weekday:'narrow'}))}</small><span>${m&&m.mood?m.mood:'·'}</span></div>`;
+  }
+  return `<div class="hrow">${avatarHTML(uid,30)}<div class="cells">${cells}</div></div>`;
+}
+function renderMood(){
+  const pick=$('moodPick');if(!pick)return;
+  const today=todayStr(),mm=moodOf(me.uid,today)||{};
+  pick.innerHTML=MOODS.map(m=>`<button class="mood ${mm.mood===m[0]?'sel':''}" onclick="setMood('${m[0]}')"><span>${m[0]}</span><small>${m[1]}</small></button>`).join('');
+  const note=$('moodNote');if(document.activeElement!==note)note.value=mm.note||'';
+  const p=ONLINE?partner():null,them=$('moodThem'),hist=$('moodHist'),btn=$('moodHistBtn');
+  if(!ONLINE){
+    them.innerHTML='<small class="note">Cuando conecten Firebase, aquí verán cómo se siente cada uno ♡</small>';
+    hist.innerHTML=moodHist?histRow(me.uid):'';
+  }else if(!p){
+    them.innerHTML='<small class="note">Cuando tu pareja se una, verán cómo se siente cada uno ♡</small>';
+    hist.innerHTML=moodHist?histRow(me.uid):'';
+  }else{
+    const pm=moodOf(p.uid,today);
+    them.innerHTML=`<div class="item row" style="margin:0">${avatarHTML(p.uid,38)}<div class="grow"><b>${esc(p.name)}</b> ${pm&&pm.mood?'hoy: '+pm.mood+' '+esc(moodLabel(pm.mood)):'<span class="sub">todavía no cuenta cómo se siente</span>'}${pm&&pm.note?`<div class="sub">“${esc(pm.note)}”</div>`:''}</div></div>`;
+    hist.innerHTML=moodHist?histRow(me.uid)+histRow(p.uid):'';
+  }
+  btn.textContent=moodHist?'Ocultar últimos días':'Ver últimos días';
+}
+
+/* ============ Álbum ============ */
+let albumOrder=[];
+const ymdOf=ms=>{const n=new Date(ms);return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
+let albumTab='fotos',tlFilter=PREFS.tlFilter||'todo',tlDesc=PREFS.tlDesc!==false;
+function setAlbumTab(t){albumTab=t;renderAlbum()}
+function setTlFilter(f){tlFilter=f;PREFS.tlFilter=f;savePrefs();renderAlbum()}
+function toggleTlOrder(){tlDesc=!tlDesc;PREFS.tlDesc=tlDesc;savePrefs();renderAlbum()}
+function renderAlbum(){
+  const grid=$('albumGrid');if(!grid)return;
+  const list=S.photos.slice().sort((a,b)=>(a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0)));
+  albumOrder=list.map(p=>p.id);
+  $('albumTabs').innerHTML=[['fotos','📷 Fotos'],['linea','🕰️ Línea del tiempo']].map(x=>`<button class="${albumTab===x[0]?'on':''}" onclick="setAlbumTab('${x[0]}')">${x[1]}</button>`).join('');
+  const isTl=albumTab==='linea';
+  grid.classList.toggle('hidden',isTl);$('timeline').classList.toggle('hidden',!isTl);$('albumHint').classList.toggle('hidden',isTl);
+  if(isTl){renderTimeline();return}
+  $('albumHint').textContent=IK_ON?'Las fotos se guardan en ImageKit.':'Sin ImageKit las fotos se guardan en este celular y caben unas decenas. Conecta ImageKit (IMAGEKIT.md) para guardar muchas.';
+  if(!list.length){grid.innerHTML='<div class="empty">Todavía no hay fotos.<br>¡Agreguen la primera! 📷</div>';return}
+  let h='',cur=null;
+  list.forEach(p=>{
+    const key=(p.date||'').slice(0,7);
+    if(key!==cur){
+      if(cur!==null)h+='</div>';
+      cur=key;
+      let title='Sin fecha';
+      if(key){const [y,m]=key.split('-').map(Number);title=MESES[m-1][0].toUpperCase()+MESES[m-1].slice(1)+' '+y}
+      h+=`<div class="sethead" style="margin-top:16px">${esc(title)}</div><div class="grid3">`;
+    }
+    h+=`<button onclick="openPhoto('${esc(p.id)}')"><img loading="lazy" alt="${esc(p.caption||'Foto')}" src="${esc(photoSrc(p,400))}"></button>`;
+  });
+  grid.innerHTML=h+'</div>';
+}
+function timelineEntries(){
+  const t=todayStr(),st=S.settings.startDate,out=[],byDate={};
+  S.photos.forEach(p=>{if(p.date)(byDate[p.date]=byDate[p.date]||[]).push(p)});
+  Object.keys(byDate).forEach(d=>out.push({date:d,kind:'photos',photos:byDate[d].sort((a,b)=>(a.ts||0)-(b.ts||0))}));
+  if(tlFilter==='fotos')return out;
+  if(st&&st<=t)out.push({date:st,kind:'start',title:'Nuestro comienzo ♡',note:S.settings.startTime?'A las '+S.settings.startTime:''});
+  S.events.forEach(e=>{if(e.date&&e.date<=t)out.push({date:e.date,kind:'event',title:e.title,note:e.note||''})});
+  S.activities.forEach(a=>{if(a.date&&a.date<=t)out.push({date:a.date,kind:a.auto==='meet'?'meet':'act',title:a.title,note:''})});
+  const mt=S.settings.meet;
+  if(mt&&mt.date&&mt.date<t&&!S.activities.some(a=>a.auto==='meet'&&a.date===mt.date))out.push({date:mt.date,kind:'meet',title:'Nos vimos ♡'+(mt.place?' · '+mt.place:''),note:''});
+  S.plans.concat(S.items).forEach(p=>{if(p.done&&p.doneDate&&p.doneDate<=t)out.push({date:p.doneDate,kind:'act',title:(p.list?listDef(p.list).done:'Realizado')+': '+p.title,note:''})});
+  return out;
+}
+function renderTimeline(){
+  const el=$('timeline'),list=timelineEntries();
+  const ctl=`<div class="row" style="margin-top:12px"><div class="segs" style="margin:0;flex:1">${[['todo','Todo'],['fotos','Solo fotos']].map(x=>`<button class="${tlFilter===x[0]?'sel':''}" onclick="setTlFilter('${x[0]}')">${x[1]}</button>`).join('')}</div><button class="btn ghost small" onclick="toggleTlOrder()">${tlDesc?'↓ Recientes':'↑ Antiguas'}</button></div>`;
+  if(!list.length){
+    el.innerHTML=ctl+'<div class="empty" style="margin-top:14px">Aquí aparecerá su historia ♡<br>Agreguen fotos con su fecha y una descripción en la pestaña Fotos.</div>';
+    return;
+  }
+  const ORD={photos:0,event:1,meet:2,act:3,start:4};
+  list.sort((a,b)=>{const c=a.date<b.date?-1:a.date>b.date?1:0;return c?(tlDesc?-c:c):ORD[a.kind]-ORD[b.kind]});
+  const icon={start:'♥',event:'★',meet:'💜',act:'<span style="color:#e5254d">♥</span>'};
+  let h='',year=null;
+  list.forEach(e=>{
+    const y=e.date.slice(0,4);
+    if(y!==year){year=y;h+=`<div class="tl-year">${esc(y)}</div>`}
+    let card;
+    if(e.kind==='photos'){
+      const ph=e.photos,n=ph.length,cols=n===1?'c1':n===2?'c2':n===4?'c4':'c3';
+      const thumbs=ph.slice(0,6).map((p,i)=>`<button onclick="openPhoto('${esc(p.id)}')"><img loading="lazy" alt="" src="${esc(photoSrc(p,n===1?900:400))}">${(i===5&&n>6)?`<span class="more">+${n-5}</span>`:''}</button>`).join('');
+      const caps=[...new Set(ph.map(p=>(p.caption||'').trim()).filter(Boolean))];
+      card=`<div class="tl-card"><div class="tl-photos ${cols}">${thumbs}</div>${caps.map(c=>`<div class="tl-cap" style="${n===1?'font-weight:700':''}">${esc(c)}</div>`).join('')}</div>`;
+    }else{
+      card=`<div class="tl-card slim"><b>${icon[e.kind]||'♥'} ${esc(e.title)}</b>${e.note?`<div class="sub">${esc(e.note)}</div>`:''}</div>`;
+    }
+    h+=`<div class="tl-item k-${e.kind}"><span class="tl-dot"></span><div class="tl-date">${esc(fmtN(parseN(e.date),{weekday:'long',day:'numeric',month:'long'}))}</div>${card}</div>`;
+  });
+  el.innerHTML=ctl+`<div class="tl">${h}</div>`;
+}
+function openPhoto(id){
+  const p=S.photos.find(x=>x.id===id);if(!p)return;
+  const i=albumOrder.indexOf(id),prev=albumOrder[i-1],next=albumOrder[i+1];
+  const nav=(t,target)=>target?`<button class="btn ghost small" onclick="openPhoto('${esc(target)}')">${t}</button>`:`<button class="btn ghost small" disabled>${t}</button>`;
+  showModal(`<img alt="" src="${esc(photoSrc(p,1200))}" style="width:100%;border-radius:14px;margin-top:8px"><div class="row between" style="margin-top:10px">${nav('‹',prev)}<span class="sub">${i+1} de ${albumOrder.length}</span>${nav('›',next)}</div>${p.caption?`<p style="margin:10px 0 2px"><b>${esc(p.caption)}</b></p>`:''}<div class="sub">${p.date?esc(fmtN(parseN(p.date),{day:'numeric',month:'long',year:'numeric'})):''}${ONLINE&&p.by?' · '+esc(nameOf(p.by)):''}</div><div class="row" style="margin-top:12px"><button class="btn secondary grow" onclick="editPhoto('${esc(id)}')">✎ Editar</button><button class="btn ghost grow" onclick="deletePhoto('${esc(id)}')">Eliminar</button></div>`);
+}
+async function deletePhoto(id){if(confirm('¿Eliminar esta foto del álbum?')){await db.remove('photos',id);closeModal()}}
+function newPhoto(){
+  showModal(`<h3>Agregar fotos 📷</h3><label>Fotos</label><input id="phFiles" type="file" accept="image/*" multiple onchange="document.getElementById('phCount').textContent=this.files.length?this.files.length+(this.files.length>1?' fotos seleccionadas':' foto seleccionada'):''"><div class="sub" id="phCount"></div><label>Descripción (opcional)</label><textarea id="phCap" maxlength="300" style="min-height:70px" placeholder="Nuestro primer viaje"></textarea><small class="note">La descripción y la fecha arman su línea del tiempo.</small><label>Fecha (opcional)</label><input id="phDate" type="date"><small class="note">Si dejas la fecha vacía, se usa la fecha de cada foto.</small><button class="btn" id="phSave" style="margin-top:14px" onclick="savePhotos()">Guardar</button><div class="sub" id="phStatus" style="margin-top:8px"></div>`);
+}
+async function savePhotos(){
+  const files=[...$('phFiles').files];
+  if(!files.length)return alert('Elige al menos una foto.');
+  const cap=$('phCap').value.trim(),dateVal=$('phDate').value;
+  $('phSave').disabled=true;
+  let fail=0;
+  for(let i=0;i<files.length;i++){
+    const f=files[i],st=$('phStatus');
+    if(st)st.textContent='Guardando '+(i+1)+' de '+files.length+'…';
+    try{
+      const o=IK_ON?await uploadToImageKit(await compressImage(f,1600,1500000),'album-'+Date.now()+'-'+i+'.jpg'):{data:await compressImage(f,720,120000)};
+      await db.add('photos',Object.assign(o,{caption:cap,date:dateVal||ymdOf(f.lastModified||Date.now()),ts:Date.now()+i,by:me.uid}));
+    }catch(e){fail++;console.error(e)}
+  }
+  closeModal();
+  if(fail)alert(fail+(fail>1?' fotos no se pudieron guardar.':' foto no se pudo guardar.')+' Revisa tu conexión o el espacio disponible.');
+}
+
+/* ============ Editar foto ============ */
+function editPhoto(id){
+  const p=S.photos.find(x=>x.id===id);if(!p)return;
+  showModal(`<h3>Editar foto</h3><label>Descripción</label><textarea id="epCap" maxlength="300" style="min-height:80px">${esc(p.caption||'')}</textarea><label>Fecha</label><input id="epDate" type="date" value="${esc(p.date||'')}"><div class="row" style="margin-top:14px"><button class="btn grow" onclick="saveEditPhoto('${esc(id)}')">Guardar</button><button class="btn ghost" onclick="openPhoto('${esc(id)}')">Cancelar</button></div>`);
+}
+async function saveEditPhoto(id){
+  const date=$('epDate').value;
+  if(!date)return alert('La fecha no puede quedar vacía.');
+  await db.update('photos',id,{caption:$('epCap').value.trim(),date});
+  openPhoto(id);
+}
+
+/* ============ Mensajes de cariño y avisos ============ */
+const PINGS={
+  morning:['☀️','Buenos días','te desea buenos días ☀️'],
+  afternoon:['🌤️','Buenas tardes','te desea buenas tardes 🌤️'],
+  night:['🌙','Buenas noches','te desea buenas noches 🌙'],
+  think:['💭','Pienso en ti','está pensando en ti 💭']
+};
+const suggestedPing=()=>{const h=new Date().getHours();return h>=5&&h<12?'morning':h>=12&&h<19?'afternoon':'night'};
+let pingLock={},incoming=[],toastIncoming=false,toastTimer=null,notified={};
+function showToast(html,ms){const t=$('toast');t.innerHTML=html;t.classList.remove('hidden');clearTimeout(toastTimer);if(ms)toastTimer=setTimeout(hideToast,ms)}
+function hideToast(){$('toast').classList.add('hidden')}
+function toastTap(){if(toastIncoming)dismissPings();else hideToast()}
+async function sendPing(k){
+  if(pingLock[k])return;
+  pingLock[k]=1;renderPings();
+  try{await db.add('pings',{kind:k,by:me.uid,ts:Date.now(),seenBy:[me.uid]})}catch(e){alert(fbMsg(e))}
+  finally{pingLock[k]=0;renderPings()}
+}
+function renderPings(){
+  const box=$('pingBtns');if(!box)return;
+  const sug=suggestedPing();
+  box.innerHTML=Object.keys(PINGS).map(k=>`<button class="mood ${k===sug?'sug':''}" ${pingLock[k]?'disabled':''} onclick="sendPing('${k}')"><span>${PINGS[k][0]}</span><small>${PINGS[k][1]}</small></button>`).join('');
+  const p=partner(),mine=S.pings.filter(x=>x.by===me.uid),theirs=p?S.pings.filter(x=>x.by===p.uid):[],last=uid=>S.pings.filter(x=>x.by===uid).sort((a,b)=>b.ts-a.ts)[0];
+  // Cada mensaje suma un paso de llenado; el corazón se completa visualmente
+  // con los primeros 10 envíos, mientras el contador conserva el total real.
+  const heart=(id,count,color,label)=>{const pct=Math.min(100,count*10),y=100-pct;return `<div class="ping-heart-card"><div class="ping-heart"><svg viewBox="0 0 100 90" aria-hidden="true"><defs><clipPath id="${id}-clip"><rect x="0" y="${y}" width="100" height="${pct}"/></clipPath></defs><path d="M50 83 C43 77 8 35 8 24 C-5 -3 31 -9 50 20 C69 -9 105 -3 92 24 C81 46 57 77 50 83Z" fill="color-mix(in srgb,var(--accent) 12%,var(--surface))" stroke="color-mix(in srgb,var(--accent) 40%,var(--muted))" stroke-width="4"/><path class="heart-fill" d="M50 83 C43 77 8 35 8 24 C-5 -3 31 -9 50 20 C69 -9 105 -3 92 24 C81 46 57 77 50 83Z" fill="${color}" clip-path="url(#${id}-clip)"/></svg></div><div><div class="heart-count">${count}</div><small>${label}</small></div></div>`};
+  let h=`<div class="ping-hearts">${heart('mineHeart',mine.length,'var(--accent)','Cariño que enviaste')}${heart('partnerHeart',theirs.length,'var(--accent2)',p?'Cariño que te envió':'Cariño de tu pareja')}</div>`;
+  const line=(who,x)=>`<div class="sub">${PINGS[x.kind]?PINGS[x.kind][0]+' '+PINGS[x.kind][1]:'💭'} · ${esc(who)} · ${ago(x.ts)}</div>`;
+  if(p){const r=last(p.uid);h+=r?line(p.name,r):`<div class="sub">${esc(p.name)} todavía no te ha mandado nada.</div>`}
+  const m=last(me.uid);if(m)h+=line('Tú',m);
+  if(!ONLINE)h+='<small class="note">Para que a tu pareja le llegue el aviso, conecten Firebase (SETUP.md).</small>';
+  else if('Notification' in window&&Notification.permission==='default')h+='<div style="margin-top:8px"><button class="btn ghost small" onclick="enableNotifs()">🔔 Activar avisos en este celular</button></div>';
+  $('pingLast').innerHTML=h;
+}
+function checkPings(){
+  const p=partner();
+  if(!p){if(toastIncoming){hideToast();toastIncoming=false}return}
+  const unseen=S.pings.filter(x=>x.by!==me.uid&&!(x.seenBy||[]).includes(me.uid)&&Date.now()-(x.ts||0)<1728e5).sort((a,b)=>a.ts-b.ts);
+  incoming=unseen;
+  if(!unseen.length){if(toastIncoming){hideToast();toastIncoming=false}return}
+  const last=unseen[unseen.length-1],d=PINGS[last.kind]||PINGS.think;
+  showToast(`${d[0]} ${esc(p.name)} ${d[2]}<small>${unseen.length>1?'y '+(unseen.length-1)+' más · ':''}Toca para cerrar</small>`);
+  toastIncoming=true;
+  unseen.forEach(x=>{if(!notified[x.id]){notified[x.id]=1;osNotify(x,p.name)}});
+}
+async function dismissPings(){
+  const list=incoming.slice();incoming=[];toastIncoming=false;hideToast();
+  for(const x of list){x.seenBy=(x.seenBy||[]).concat(me.uid);try{await db.update('pings',x.id,{seenBy:x.seenBy})}catch(e){}}
+}
+async function osNotify(x,name){
+  const d=PINGS[x.kind]||PINGS.think;
+  try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
+  if(!document.hidden||!('Notification' in window)||Notification.permission!=='granted')return;
+  const title=S.settings.appName||'Nuestro espacio',body=name+' '+d[2];
+  try{
+    const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    if(reg)await reg.showNotification(title,{body,tag:'ping-'+x.id});else new Notification(title,{body,tag:'ping-'+x.id});
+  }catch(e){}
+}
+async function enableNotifs(){
+  try{
+    const r=await Notification.requestPermission();
+    if(r==='granted')showToast('🔔 Avisos activados',2000);else alert('No se activaron los avisos. Puedes cambiarlo en los ajustes del navegador.');
+  }catch(e){alert('Este navegador no permite avisos.')}
+  renderPings();
+}
+
+/* ============ Pantallas ============ */
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $(id).classList.add('active');
+  document.querySelectorAll('.nav button').forEach((b,i)=>b.classList.toggle('active',['home','us','album','cinema','plans','more'][i]===id));
+  window.scrollTo(0,0);renderAll();
+}
+function counterParts(){
+  const st=S.settings.startDate;if(!st)return null;
+  const [hh,mm]=(S.settings.startTime||'00:00').split(':').map(Number);
+  const now=new Date(),nowSec=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+  let days=todayN()-parseN(st),secs=nowSec-((hh||0)*3600+(mm||0)*60);
+  if(secs<0){secs+=86400;days--}
+  if(days<0)return{days:0,h:0,m:0,s:0,totalH:0};
+  return{days:days+dayOffset(),h:Math.floor(secs/3600),m:Math.floor(secs%3600/60),s:secs%60,totalH:days*24+Math.floor(secs/3600)};
+}
+function tickCounter(){
+  const e1=$('liveClock'),e2=$('liveClock2');if(!e1)return;
+  const c=counterParts();
+  if(!c){e1.innerHTML='';if(e2)e2.innerHTML='';return}
+  const p=n=>String(n).padStart(2,'0'),txt=c.days.toLocaleString('es');
+  $('daysCount').textContent=txt;$('usDays').textContent=txt;
+  $('daysLabel').textContent=c.days===1?'día juntos ♡':'días juntos ♡';
+  const html=`<div class="clock">${p(c.h)} h · ${p(c.m)} min · ${p(c.s)} s</div><div class="sub">${c.totalH.toLocaleString('es')} horas en total</div>`;
+  e1.innerHTML=html;if(e2)e2.innerHTML=html;
+}
+function renderHome(){
+  renderStrip();
+  const st=S.settings.startDate;
+  if(!st){
+    ['daysCount','usDays'].forEach(i=>$(i).textContent='—');
+    $('dateLine').textContent='Configura una fecha para comenzar';$('usDate').textContent='Configura la fecha en ⚙';$('breakdown').textContent='';
+  }else{
+    const line='Desde el '+fmtN(parseN(st),{day:'numeric',month:'long',year:'numeric'})+(S.settings.startTime?' · '+S.settings.startTime:'');
+    $('dateLine').textContent=line;$('usDate').textContent=line;$('breakdown').textContent=S.settings.breakdown!==false?ymdText(st):'';
+  }
+  tickCounter();
+  const up=upcoming(),nx=up.find(x=>!x.meet);
+  if(nx){$('nextEventTitle').textContent=nx.title;$('nextEventText').textContent=cdText(nx.n)+' · '+fmtN(nx.n,{day:'numeric',month:'long'})}
+  else{$('nextEventTitle').textContent='Un día especial';$('nextEventText').textContent='Configura la fecha de inicio o agrega una fecha'}
+  const today=up.filter(x=>x.n===todayN());
+  $('todayBanner').innerHTML=today.length?`<div class="banner">Hoy: ${esc(today.map(x=>x.title).join(' · '))} ♡</div>`:'';
+  const dt=distText(distInfo());
+  $('homeDist').innerHTML=dt.big==='—'?`<p class="sub" style="margin:0">${dt.small}</p>`:`<div class="big">${dt.big}</div><div class="sub">${dt.small}</div>`;
+}
+function renderUs(){
+  renderCal();
+  const dt=distText(distInfo());
+  $('distBox').innerHTML=`${dt.big==='—'?'':`<div class="big">${dt.big}</div>`}<p class="sub">${dt.small}</p>${ONLINE?`<label class="switch"><input type="checkbox" id="shareLoc" ${sharingOn()?'checked':''} onchange="toggleShare(this.checked)"><span>Compartir mi ubicación</span></label><small class="note">Solo se muestra la distancia, nunca un mapa. Se actualiza mientras la app esté abierta. Si la desactivas, se borra tu última posición.</small>`:''}`;
+  const up=upcoming().slice(0,6);
+  $('upList').innerHTML=up.length?up.map(x=>`<div class="item row between"><div><b>${esc(x.icon+' '+x.title)}</b><div class="sub">${fmtN(x.n,{day:'numeric',month:'long',year:'numeric'})}</div></div><span class="tag">${cdShort(x.n)}</span></div>`).join(''):'<div class="empty">Configura la fecha de inicio en ⚙ y los aniversarios aparecerán solos.</div>';
+  const evs=S.events.slice().sort((a,b)=>a.date<b.date?-1:1);
+  $('eventsList').innerHTML=evs.length?evs.map(e=>`<div class="item"><div class="row"><div class="grow"><b>${esc(e.title)}</b><p class="sub" style="margin:4px 0 0">${e.date?fmtN(parseN(e.date),{dateStyle:'long'}):''}${e.yearly?' · cada año':''}${e.note?' · '+esc(e.note):''}</p></div><button class="iconbtn" style="width:32px;height:32px" onclick="removeEvent('${esc(e.id)}')">×</button></div></div>`).join(''):'<div class="empty">Aún no hay fechas guardadas.</div>';
+}
+
+/* ============ Cine privado de la pareja ============ */
+const CINEMA_ID='private-cinema';
+let cinemaInitStarted=false,cinemaLocalUrl='',screenStream=null,micStream=null;
+function cinemaRoom(){return S.cinemaRooms.find(r=>r.id===CINEMA_ID)||{id:CINEMA_ID,title:'Nuestra sala privada',videoUrl:''}}
+async function ensurePrivateCinema(){if(cinemaInitStarted||!db)return;cinemaInitStarted=true;try{await db.put('cinemaRooms',CINEMA_ID,{id:CINEMA_ID,title:'Nuestra sala privada',updatedAt:Date.now()})}catch(e){cinemaInitStarted=false;console.warn('No se pudo inicializar el cine',e)}}
+function copyText(txt){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>showToast('Copiado',1200)).catch(()=>prompt('Copia este texto:',txt));else prompt('Copia este texto:',txt)}
+function ytEmbed(url){try{const u=new URL(url);let id='';if(u.hostname.includes('youtu.be'))id=u.pathname.slice(1);else if(u.hostname.includes('youtube.com'))id=u.searchParams.get('v')||((u.pathname.match(/\/(?:embed|shorts)\/([^/]+)/)||[])[1]||'');if(id)return 'https://www.youtube.com/embed/'+encodeURIComponent(id)+'?rel=0';}catch(e){}return ''}
+function videoEmbed(url){try{const u=new URL(url),host=u.hostname.toLowerCase();let yt=ytEmbed(url);if(yt)return {type:'embed',src:yt,label:'YouTube'};if(host.includes('vimeo.com')){const id=u.pathname.split('/').filter(Boolean).pop();if(/^\d+$/.test(id))return {type:'embed',src:'https://player.vimeo.com/video/'+id,label:'Vimeo'}}if(host.includes('dailymotion.com')||host==='dai.ly'){let id=host==='dai.ly'?u.pathname.slice(1):(u.pathname.match(/\/video\/([^_]+)/)||[])[1];if(id)return {type:'embed',src:'https://www.dailymotion.com/embed/video/'+id,label:'Dailymotion'}}if(/\.(mp4|webm|ogg|mov)(?:$|\?)/i.test(url))return {type:'direct',src:url,label:'Video directo'};}catch(e){}return null}
+function cinemaSetMode(mode){const label=mode==='youtube'?'Enlace de YouTube':mode==='direct'?'Enlace directo a un archivo de video':'Selecciona un archivo de video desde tu celular';$('cinemaUrlLabel').textContent=label;$('cinemaUrl').placeholder=mode==='youtube'?'Pega enlace de YouTube':mode==='direct'?'Pega URL terminada en .mp4, .webm…':'No necesitas enlace';if(mode==='local')$('cinemaLocalFile').click();else $('cinemaUrl').focus()}
+async function setCinemaVideo(){const url=$('cinemaUrl').value.trim();if(!url)return;const v=videoEmbed(url);if(!v){alert('Este enlace no es un reproductor compatible. Prueba YouTube, Vimeo, Dailymotion o un enlace directo a un archivo de video.');return}try{await db.update('cinemaRooms',CINEMA_ID,{videoUrl:url,activeSession:'session-'+Date.now(),updatedAt:Date.now()});renderCinema()}catch(e){alert(fbMsg(e))}}
+function loadLocalCinemaVideo(file){if(!file)return;try{if(cinemaLocalUrl)URL.revokeObjectURL(cinemaLocalUrl);cinemaLocalUrl=URL.createObjectURL(file);const player=$('cinemaPlayer');player.dataset.src='';player.innerHTML=`<video controls playsinline style="width:100%;height:100%;max-height:360px;border-radius:16px" src="${cinemaLocalUrl}"></video>`;$('cinemaVideoNote').textContent='Este archivo se reproduce localmente en este dispositivo y no se sube ni se comparte todavía. Para streaming entre ambos falta configurar Firebase Storage y sincronización.'}catch(e){alert('No se pudo abrir este video en el navegador.')}}
+async function startScreenShare(){
+  const status=$('screenShareStatus'),preview=$('screenPreview');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){status.textContent='Este navegador/dispositivo no permite capturar pantalla desde aquí. Prueba desde un navegador compatible.';return}
+  try{screenStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});preview.srcObject=screenStream;preview.classList.remove('hidden');$('screenShareBtn').disabled=true;$('screenStopBtn').disabled=false;status.textContent='Captura activa solo como vista previa local. Aún no se transmite a la otra persona.';screenStream.getVideoTracks().forEach(t=>t.addEventListener('ended',stopScreenShare))}
+  catch(e){status.textContent=e.name==='NotAllowedError'?'Cancelaste o denegaste el permiso de pantalla.':'No se pudo iniciar la captura: '+(e.message||e)}
+}
+function stopScreenShare(){if(screenStream){screenStream.getTracks().forEach(t=>t.stop());screenStream=null}const v=$('screenPreview');if(v){v.srcObject=null;v.classList.add('hidden')}if($('screenShareBtn'))$('screenShareBtn').disabled=false;if($('screenStopBtn'))$('screenStopBtn').disabled=true;if($('screenShareStatus'))$('screenShareStatus').textContent='No estás compartiendo pantalla.'}
+async function toggleCinemaMic(){const btn=$('micBtn'),status=$('micStatus');if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;btn.textContent='🎤 Probar micrófono';status.textContent='Micrófono apagado';return}if(!navigator.mediaDevices?.getUserMedia){status.textContent='Este navegador no permite usar el micrófono.';return}try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});btn.textContent='🔇 Apagar micrófono';status.textContent='Permiso concedido; micrófono activo localmente (sin transmitir).'}catch(e){status.textContent=e.name==='NotAllowedError'?'Permiso de micrófono denegado.':'No se pudo activar: '+(e.message||e)}}
+function stopCinemaMedia(){stopScreenShare();if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}if($('micBtn'))$('micBtn').textContent='🎤 Probar micrófono';if($('micStatus'))$('micStatus').textContent='Micrófono apagado'}
+function cinemaSessionId(){const r=cinemaRoom();return r.activeSession||'session-'+CINEMA_ID}
+function cinemaMsgs(){return S.cinemaChat.filter(x=>x.roomId===CINEMA_ID&&(x.sessionId||'legacy')===(cinemaSessionId()||'legacy')).sort((a,b)=>a.ts-b.ts)}
+function closeCinema(){const r=cinemaRoom();if(!r.videoUrl&&!cinemaLocalUrl){showToast('El Cine ya está cerrado',1200);return}showModal(`<h3>¿Cerrar Cine?</h3><p class="sub">Se quitará el video actual. El chat se puede guardar si ambos lo aprueban.</p><button class="btn" onclick="finishCinemaClose('save')">Solicitar guardar chat</button><button class="btn secondary" style="margin-top:8px" onclick="finishCinemaClose('later')">Decidir después</button><button class="btn ghost" style="margin-top:8px" onclick="finishCinemaClose('delete')">No guardar y eliminar chat</button><button class="btn ghost" style="margin-top:8px" onclick="closeModal()">Cancelar</button>`)}
+async function finishCinemaClose(choice){stopCinemaMedia();const r=cinemaRoom(),url=r.videoUrl||'';const approvals=choice==='save'?[me.uid]:[];const pid=ONLINE?((partner()||{}).uid||''):'partner';const savedSessions=Array.isArray(r.savedSessions)?r.savedSessions:[];const session=cinemaSessionId();try{await db.update('cinemaRooms',CINEMA_ID,{videoUrl:'',undoVideoUrl:url,undoVideoLocal:!!cinemaLocalUrl,undoSession:session,undoUntil:Date.now()+30000,closeChoice:choice,chatSaveApprovals:approvals,chatSessionClosed:session,updatedAt:Date.now()});if(choice==='delete'){for(const m of cinemaMsgs())await db.remove('cinemaChat',m.id)}closeModal();$('cinemaPlayer').dataset.src='';$('cinemaPlayer').innerHTML='<div class="sub" style="padding:14px;text-align:center">Cine cerrado. Cuando quieran, elijan otro video. 🎬</div>';renderCinema();if(cinemaLocalUrl){const closingUrl=cinemaLocalUrl;setTimeout(()=>{const latest=cinemaRoom();if(latest.undoVideoLocal&&Date.now()>=Number(latest.undoUntil||0)&&cinemaLocalUrl===closingUrl){URL.revokeObjectURL(closingUrl);cinemaLocalUrl='';if($('cinemaPlayer'))$('cinemaPlayer').innerHTML='<div class="sub" style="padding:14px;text-align:center">Cine cerrado. Cuando quieran, elijan otro video. 🎬</div>';renderCinema()}},31000)}showToast(choice==='save'?(pid&&pid!==me.uid?'Solicitud enviada; falta la aprobación de tu pareja.':'Chat marcado para guardar'):'Cine cerrado',2200)}catch(e){alert(fbMsg(e))}}
+async function approveCinemaChatSave(){const r=cinemaRoom(),session=r.chatSessionClosed||cinemaSessionId(),approvals=[...(r.chatSaveApprovals||[])];if(!approvals.includes(me.uid))approvals.push(me.uid);const pid=ONLINE?((partner()||{}).uid||''):'partner';if(pid&&!approvals.includes(pid)){showToast('Falta la aprobación de tu pareja',1800);await db.update('cinemaRooms',CINEMA_ID,{chatSaveApprovals:approvals});return}const saved=[...(r.savedSessions||[])];if(!saved.includes(session))saved.push(session);await db.update('cinemaRooms',CINEMA_ID,{chatSaveApprovals:approvals,savedSessions:saved,chatSaveApproved:true});showToast('Chat guardado en sus recuerdos',1600);renderCinema()}
+async function undoCinemaClose(){const r=cinemaRoom();if((!r.undoVideoUrl&&!r.undoVideoLocal)||Date.now()>Number(r.undoUntil||0)){showToast('Ya no se puede deshacer',1400);return}try{await db.update('cinemaRooms',CINEMA_ID,{videoUrl:r.undoVideoUrl||'',undoVideoUrl:'',undoVideoLocal:false,undoUntil:0,closeChoice:'',updatedAt:Date.now()});const player=$('cinemaPlayer');player.dataset.src='';if(r.undoVideoLocal&&cinemaLocalUrl)player.innerHTML=`<video controls playsinline style="width:100%;height:100%;max-height:360px;border-radius:16px" src="${cinemaLocalUrl}"></video>`;renderCinema();showToast('Cine restaurado',1300)}catch(e){alert(fbMsg(e))}}
+async function sendCinemaMessage(){const input=$('cinemaChatInput'),msg=(input.value||'').trim();if(!msg)return;input.value='';try{await db.add('cinemaChat',{roomId:CINEMA_ID,sessionId:cinemaSessionId(),by:me.uid,name:profName(me.uid),text:msg,ts:Date.now(),saved:false})}catch(e){alert(fbMsg(e))}}
+function renderCinema(){const r=cinemaRoom();if(!$('cinemaRoomCard'))return;ensurePrivateCinema();$('cinemaRoomTitle').textContent=r.title||'Nuestra sala privada';$('cinemaUrl').value=r.videoUrl||'';const player=$('cinemaPlayer');const v=videoEmbed(r.videoUrl||'');if(v){const key=v.src;if(player.dataset.src!==key){player.dataset.src=key;if(v.type==='embed')player.innerHTML=`<iframe src="${esc(v.src)}" title="Video compartido" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;else player.innerHTML=`<video controls playsinline style="width:100%;height:100%;max-height:360px;border-radius:16px" src="${esc(v.src)}"></video>`}}else if(!cinemaLocalUrl&&!player.dataset.src){player.innerHTML='<div class="sub" style="padding:14px;text-align:center">Elijan cómo ver algo juntos.</div>'}const undo=$('cinemaUndoBtn');if(undo)undo.classList.toggle('hidden',!((r.undoVideoUrl||r.undoVideoLocal)&&Date.now()<Number(r.undoUntil||0))); const msgs=cinemaMsgs();$('cinemaChatMessages').innerHTML=msgs.map(m=>`<div class="cinema-msg ${m.by===me.uid?'mine':''}"><small>${esc(m.name||'')}</small>${esc(m.text)}</div>`).join('');const box=$('cinemaChatMessages');box.scrollTop=box.scrollHeight;const status=$('cinemaChatSaveStatus'),saved=$('cinemaSavedChats');if(status){const pid=ONLINE?((partner()||{}).uid||''):'partner',votes=r.chatSaveApprovals||[],isSaved=(r.savedSessions||[]).includes(r.chatSessionClosed);status.innerHTML=r.closeChoice==='save'&&!isSaved?`Chat pendiente de guardar. Aprobaciones: ${votes.length}/2 <button class="btn small secondary" onclick="approveCinemaChatSave()">Aprobar guardado</button>`:isSaved?'♡ Chat guardado por ambos.':''}if(saved){const archives=(r.savedSessions||[]);saved.innerHTML=archives.length?`<h4 style="margin:12px 0 6px">Chats guardados</h4>${archives.map(id=>{const arr=S.cinemaChat.filter(m=>m.roomId===CINEMA_ID&&m.sessionId===id).sort((a,b)=>a.ts-b.ts);return `<details class="item"><summary>Chat guardado · ${arr.length} mensajes</summary>${arr.map(m=>`<p><b>${esc(m.name||'')}</b>: ${esc(m.text)}</p>`).join('')}</details>`}).join('')}`:''}}
+
+function renderMore(){
+  renderQuiz();renderMemories();
+  $('aboutText').textContent=ONLINE?'Conectada: todo se sincroniza entre los dos perfiles vinculados. Nuestro cine es una sala fija y privada para ustedes. Captura de pantalla y micrófono tienen vista/prueba local; transmisión a la otra persona aún no está implementada.':'Modo local: los datos se guardan solo en este dispositivo. Conecta Firebase para sincronizar entre sus dos dispositivos.';
+}
+function renderAll(){renderHome();renderMeet();renderPings();renderMood();renderUs();renderLetters();renderPlans();renderAlbum();renderMore();renderCinema();checkPings()}
+
+/* ============ Modales ============ */
+function showModal(c){$('modalContent').innerHTML=c;$('modalBack').classList.add('show')}
+function closeModal(){
+  if(recorder&&recorder.state==='recording'){recorder.onstop=null;try{recorder.stop();recorder.stream.getTracks().forEach(t=>t.stop())}catch(e){}clearTimeout(recTimer)}
+  $('modalBack').classList.remove('show');
+}
+function backdropClose(e){if(e.target.id==='modalBack')closeModal()}
+
+applyName();renderAll();
+$('cinemaChatInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')sendCinemaMessage()});
+setInterval(tickCounter,1000);
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+boot();
+</script>
+</body>
+</html>
