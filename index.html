@@ -87,6 +87,7 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}.stack{d
 .cp-preview.no-deco{padding-top:30px}.cpn.no-deco{padding-top:28px}.cpn.no-deco:before{top:7px}
 
 
+.btn.danger{color:#c0392b;border-color:color-mix(in srgb,#c0392b 40%,transparent)}
 .or-sep{display:flex;align-items:center;gap:10px;margin:14px 0 4px;color:var(--muted);font-size:13px}.or-sep:before,.or-sep:after{content:"";flex:1;height:1px;background:var(--line)}
 .g-btn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
 .stats-in{padding:16px;border-radius:20px;border:1px solid var(--line)}
@@ -659,6 +660,18 @@ async function joinCouple(){
     cid=code;enter();
   }catch(e){pairErr(fbMsg(e))}
 }
+async function unlinkCouple(){
+  if(!ONLINE||!cid)return;
+  if(!confirm('¿Desvincular tu cuenta de tu pareja?\n\nDejarás de sincronizar con su espacio y tendrás que crear uno nuevo o unirte con otro código. Tu pareja conservará lo que ya hay en el espacio.'))return;
+  const code=cid,uid=me.uid;
+  try{
+    try{await fb.deleteDoc(fb.doc(fs,'couples',code,'locations',uid))}catch(e){}
+    await fb.updateDoc(fb.doc(fs,'couples',code),{members:fb.arrayRemove(uid),['names.'+uid]:fb.deleteField()});
+  }catch(e){alert(fbMsg(e)+'\n\nSi dice «Sin permiso», hay que publicar las reglas nuevas de Firestore (te las paso en el chat).');return}
+  closeModal();unsubAll();S=freshState();cid=null;
+  try{await fb.setDoc(fb.doc(fs,'users',uid),{coupleId:fb.deleteField()},{merge:true})}catch(e){}
+  showPair('Te desvinculaste. Puedes crear un espacio nuevo o unirte con otro código.');
+}
 async function copyCode(c){try{await navigator.clipboard.writeText(c);alert('Código copiado')}catch(e){alert('Código: '+c)}}
 async function shareCode(c){const t='Únete a nuestro espacio con este código: '+c;if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else copyCode(c)}
 
@@ -790,7 +803,7 @@ function tabContador(){
   <div class="segs">${[[1,'Lunes'],[0,'Domingo']].map(x=>`<button class="${PREFS.week===x[0]?'sel':''}" onclick="setWeek(${x[0]})">${x[1]}</button>`).join('')}</div>`;
 }
 function tabDatos(){
-  if(ONLINE)return `<div class="sethead">Código de nuestro espacio</div><div class="code" style="font-size:18px">${esc(cid)}</div><button class="btn ghost small" onclick="shareCode('${esc(cid)}')">Compartir código</button><div class="sethead">Sesión</div><p class="sub">Tus datos están en la nube y se sincronizan solos; no hace falta hacer copias.</p><button class="btn ghost" onclick="logout()">Cerrar sesión</button>`;
+  if(ONLINE){const pp=partner();return (pp?`<div class="sethead">Vinculación</div><p class="sub">✅ Vinculados con <b>${esc(pp.name)}</b>. El código de este espacio ya no sirve para que otra persona se una.</p>`:`<div class="sethead">Código de nuestro espacio</div><div class="code" style="font-size:18px">${esc(cid)}</div><button class="btn ghost small" onclick="shareCode('${esc(cid)}')">Compartir código</button><p class="sub" style="margin-top:8px">Cuando tu pareja se una, el código deja de funcionar.</p>`)+`<div class="sethead">Sesión</div><p class="sub">Tus datos están en la nube y se sincronizan solos; no hace falta hacer copias.</p><button class="btn ghost" onclick="logout()">Cerrar sesión</button><div class="sethead" style="margin-top:20px">Desvincular</div><p class="sub">Cerrar sesión solo sale de este celular; tu cuenta sigue vinculada. Si desvinculas, tu cuenta deja de sincronizarse con la de tu pareja y empiezas de cero: ya no verás sus cosas ni ella/él las tuyas nuevas. Lo que ya compartieron queda en el espacio de tu pareja.</p><button class="btn ghost danger" onclick="unlinkCouple()">💔 Desvincular de mi pareja</button>`}
   return `<div class="sethead">Copia de seguridad</div><p class="sub">Tus cartas, fechas, planes y recuerdos se guardan solo en este celular. Descarga una copia de vez en cuando para no perderlos si cambias de teléfono o se borran los datos del navegador.</p>
   <div class="row"><button class="btn secondary grow" onclick="downloadBackup()">⬇ Descargar copia</button><label class="btn ghost grow" style="margin:0;text-align:center">⬆ Restaurar<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0])"></label></div>`;
 }
