@@ -1,5 +1,10 @@
 {
   "appId": "com.luma.app",
   "appName": "Luma",
-  "webDir": "dist"
-}
+  "webDir": "www",
+  "server": {
+    "url": "https://aplicacion-topaz.vercel.app",
+    "allowNavigation": ["aplicacion-topaz.vercel.app", "*.firebaseapp.com", "*.googleapis.com", "accounts.google.com", "www.gstatic.com"]
+  },
+  "android": { "backgroundColor": "#f8f1ed" }
+} 
