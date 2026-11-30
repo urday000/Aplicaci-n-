@@ -87,6 +87,8 @@ label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}.stack{d
 .cp-preview.no-deco{padding-top:30px}.cpn.no-deco{padding-top:28px}.cpn.no-deco:before{top:7px}
 
 
+.or-sep{display:flex;align-items:center;gap:10px;margin:14px 0 4px;color:var(--muted);font-size:13px}.or-sep:before,.or-sep:after{content:"";flex:1;height:1px;background:var(--line)}
+.g-btn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
 .stats-in{padding:16px;border-radius:20px;border:1px solid var(--line)}
 .stats-card{background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 14%,var(--surface)),var(--surface))}
 .stat-hero{text-align:center;padding:10px 4px 6px}.stat-big{font-family:'Fraunces',Georgia,serif;font-size:clamp(46px,16vw,66px);line-height:1;font-weight:700;color:var(--accent)}.stat-bigsub{margin-top:4px;font-weight:700}
@@ -544,11 +546,11 @@ let authMode='in',pendingName='';
 async function onUser(u){
   unsubAll();S=freshState();quizView=null;
   if(!u){showAuth();return}
-  me={uid:u.uid,name:u.email.split('@')[0]};
+  me={uid:u.uid,name:(u.email||'tu').split('@')[0]};
   try{
     const us=await fb.getDoc(fb.doc(fs,'users',u.uid));
     const ud=us.exists()?us.data():{};
-    if(!ud.name){ud.name=pendingName||me.name;await fb.setDoc(fb.doc(fs,'users',u.uid),{name:ud.name},{merge:true})}
+    if(!ud.name){ud.name=pendingName||(u.displayName||'').split(' ')[0]||me.name;await fb.setDoc(fb.doc(fs,'users',u.uid),{name:ud.name},{merge:true})}
     me.name=ud.name;
     if(ud.coupleId){
       const cs=await fb.getDoc(fb.doc(fs,'couples',ud.coupleId));
@@ -565,6 +567,8 @@ function showError(e){gate('<div class="card"><h3>Algo salió mal</h3><p class="
 function fbMsg(e){
   const c=(e&&e.code)||'';
   const m={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'Correo o contraseña incorrectos.','auth/email-already-in-use':'Ese correo ya tiene cuenta. Usa «Entrar».','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-email':'El correo no es válido.','auth/network-request-failed':'Sin conexión. Inténtalo de nuevo.','auth/too-many-requests':'Demasiados intentos. Espera un momento.','permission-denied':'Sin permiso. Revisa las reglas de Firestore (firestore.rules).','auth/operation-not-allowed':'Falta activar «Correo/contraseña» en Firebase → Authentication → Método de acceso.','auth/operation-not-supported-in-this-environment':'Abre la app desde su dirección publicada (https), no como archivo suelto.','auth/invalid-api-key':'La clave de firebase-config.js no es válida.','unavailable':'Sin conexión con Firebase. Inténtalo de nuevo.'};
+  if(c==='auth/operation-not-allowed')return 'Ese método de acceso no está activado en Firebase.';
+  if(c==='auth/unauthorized-domain')return 'Este dominio no está autorizado en Firebase (Authentication → Configuración → Dominios autorizados).';
   return m[c]||('Algo salió mal ('+(c||(e&&e.message)||'error')+').');
 }
 
@@ -579,6 +583,8 @@ function showAuth(mode){
   <label>Contraseña</label><input id="aPass" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres">
   <div class="err" id="aErr"></div>
   <button class="btn" style="width:100%;margin-top:8px" onclick="doAuth()">${up?'Crear cuenta':'Entrar'}</button>
+  <div class="or-sep"><span>o</span></div>
+  <button class="btn ghost g-btn" style="width:100%" onclick="googleAuth()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.2 7-10.3 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg> Continuar con Google</button>
   ${up?'':'<div style="margin-top:10px;text-align:center"><button class="btn ghost small" onclick="resetPass()">Olvidé mi contraseña</button></div>'}
   </div>`);
 }
@@ -595,6 +601,17 @@ async function doAuth(){
       await fb.createUserWithEmailAndPassword(auth,email,pass);
     }else await fb.signInWithEmailAndPassword(auth,email,pass);
   }catch(e){authErr(fbMsg(e))}
+}
+async function googleAuth(){
+  authErr('');
+  try{
+    const pr=new fb.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+    try{await fb.signInWithPopup(auth,pr)}
+    catch(e){
+      if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')&&fb.signInWithRedirect)await fb.signInWithRedirect(auth,pr);
+      else throw e;
+    }
+  }catch(e){if(!e||e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')authErr(fbMsg(e))}
 }
 async function resetPass(){
   const email=$('aEmail').value.trim();
