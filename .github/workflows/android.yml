@@ -3,72 +3,48 @@ name: Crear APK
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apk
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Instalar Capacitor
-        run: npm install
+      - uses: android-actions/setup-android@v3
 
-      - name: Preparar página de respaldo
+      - name: Preparar carpeta web
         run: |
-          mkdir -p www
-          cp ../index.html www/
-          for f in sw.js firebase-config.js imagekit-config.js; do [ -f ../$f ] && cp ../$f www/ || true; done
+          mkdir -p apk/www
+          cp index.html apk/www/
+
+      - name: Instalar Capacitor
+        working-directory: apk
+        run: |
+          npm install
+          npm install @capacitor/core@6 @capacitor/android@6
+          npm install -D @capacitor/cli@6
 
       - name: Crear proyecto Android
-        run: npx cap add android
-
-      - name: Permisos (ubicación, micrófono, cámara, avisos)
+        working-directory: apk
         run: |
-          M=android/app/src/main/AndroidManifest.xml
-          for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO MODIFY_AUDIO_SETTINGS CAMERA POST_NOTIFICATIONS; do
-            sed -i "s#<application#<uses-permission android:name=\"android.permission.$p\" />\n    <application#" $M
-          done
-
-      - name: Icono de corazón
-        run: |
-          convert -size 1024x1024 xc:'#c98a8a' -fill '#fffaf5' -draw "path 'M512,830 C190,600 150,380 296,296 C400,240 482,288 512,360 C542,288 624,240 728,296 C874,380 834,600 512,830 Z'" icon.png
-          R=android/app/src/main/res
-          rm -rf $R/mipmap-anydpi-v26
-          for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
-            set -- $d
-            convert icon.png -resize ${2}x${2} $R/mipmap-$1/ic_launcher.png
-            cp $R/mipmap-$1/ic_launcher.png $R/mipmap-$1/ic_launcher_round.png
-            rm -f $R/mipmap-$1/ic_launcher_foreground.png
-          done
-
-      - name: Llave de firma fija (para poder actualizar sin desinstalar)
-        run: |
-          mkdir -p ~/.android
-          echo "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" | base64 -d > ~/.android/debug.keystore
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
 
       - name: Compilar APK
+        working-directory: apk/android
         run: |
-          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Publicar APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Luma.apk
-
-      - uses: softprops/action-gh-release@v2
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: apk-${{ github.run_number }}
-          name: Luma ${{ github.run_number }}
-          files: apk/Luma.apk
+          name: app-debug
+          path: apk/android/app/build/outputs/apk/debug/*.apk
