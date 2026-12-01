@@ -23,7 +23,9 @@ jobs:
           java-version: 17
 
       - name: Instalar Capacitor
-        run: npm install
+        run: |
+          npm install
+          npm install @capacitor/preferences@6   # NUEVO: guarda datos para los widgets
 
       - name: Preparar página de respaldo
         run: |
@@ -39,6 +41,9 @@ jobs:
           [ -f google-services.json ] && cp google-services.json android/app/google-services.json || echo "Falta apk/google-services.json"
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 23/' android/variables.gradle
           sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
+
+      - name: Añadir widgets   # NUEVO
+        run: python3 widgets/add_widgets.py
 
       - name: Permisos (ubicación, micrófono, cámara, avisos)
         run: |
