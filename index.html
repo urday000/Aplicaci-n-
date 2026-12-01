@@ -1735,6 +1735,24 @@ function tickCounter(){
   const html=`<div class="clock">${p(c.h)} h · ${p(c.m)} min · ${p(c.s)} s</div><div class="sub">${c.totalH.toLocaleString('es')} horas en total</div>`;
   e1.innerHTML=html;if(e2)e2.innerHTML=html;
 }
+let lastWidgetJson='';
+function syncWidget(){
+  try{
+    const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences;
+    if(!P)return;
+    const c=counterParts(),dt=distText(distInfo());
+    const d=new Date(),p2=n=>String(n).padStart(2,'0');
+    const data=JSON.stringify({
+      days:c?c.days:null,
+      asOf:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),
+      distance:dt.big||'—',
+      distanceSmall:dt.small||''
+    });
+    if(data===lastWidgetJson)return;
+    lastWidgetJson=data;
+    P.set({key:'luma_widget',value:data}).catch(()=>{});
+  }catch(e){}
+}
 function renderHome(){
   renderStrip();
   const st=S.settings.startDate;
@@ -1753,6 +1771,7 @@ function renderHome(){
   $('todayBanner').innerHTML=today.length?`<div class="banner">Hoy: ${esc(today.map(x=>x.title).join(' · '))} ♡</div>`:'';
   const dt=distText(distInfo());
   $('homeDist').innerHTML=dt.big==='—'?`<p class="sub" style="margin:0">${dt.small}</p>`:`<div class="big">${dt.big}</div><div class="sub">${dt.small}</div>`;
+syncWidget();
 }
 function renderUs(){
   renderCal();
