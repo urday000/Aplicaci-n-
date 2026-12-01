@@ -330,6 +330,7 @@ applyTheme();
 </script>
 </head>
 <body>
+<script>try{window.__prevBoot=localStorage.getItem('luma_boot')||'';localStorage.setItem('luma_boot','arrancando')}catch(e){window.__prevBoot=''}</script>
 <div class="app">
 <header><div class="brand"><small>Un espacio privado</small><h1 id="appName">Nuestro espacio ♡</h1></div><button class="iconbtn" onclick="openSettings()" aria-label="Configuración">⚙</button></header>
 
@@ -529,15 +530,21 @@ function hideGate(){$('gate').classList.add('hidden')}
 
 async function boot(){
   if(!ONLINE){db=makeLocalDB();subscribe();hideGate();return}
+  const pv=window.__prevBoot;
+  if(pv&&pv!=='ok'){
+    gate('<div class="card"><h3>La última vez se trabó al abrir</h3><p class="sub">Puedes intentar de nuevo o limpiar lo guardado en este celular (tus datos siguen en la nube; solo tendrás que volver a entrar).</p><p class="sub" style="word-break:break-word;font-size:12px">Se detuvo en: '+esc(pv)+'</p><button class="btn" style="width:100%" onclick="bootRetry()">Intentar de nuevo</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="bootClean()">Limpiar y empezar de cero</button></div>');
+    return;
+  }
+  dg('inicio');
   try{
     const base='https://www.gstatic.com/firebasejs/10.12.2/';
     const [a,au,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
-    fb=Object.assign({},au,f);
+    fb=Object.assign({},au,f);dg('sdk ok');
     const app=a.initializeApp(CFG);
     auth=au.getAuth(app);
     const inApp=!!(window.Capacitor||/; wv\)/.test(navigator.userAgent));dg('app '+(inApp?'instalada':'navegador'));
     try{fs=f.initializeFirestore(app,{experimentalAutoDetectLongPolling:true,localCache:inApp?f.memoryLocalCache():f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})})}catch(e){dg('fs1 '+(e&&e.message));try{fs=f.getFirestore(app)}catch(e2){fs=f.initializeFirestore(app,{experimentalForceLongPolling:true})}}
-    au.onAuthStateChanged(auth,onUser);
+    dg('firestore ok');au.onAuthStateChanged(auth,onUser);
   }catch(e){
     console.error(e);
     gate('<div class="card"><h3>No se pudo cargar</h3><p class="sub">Revisa tu conexión a internet e inténtalo de nuevo.</p><button class="btn" onclick="location.reload()">Reintentar</button></div>');
@@ -546,7 +553,15 @@ async function boot(){
 
 let authMode='in',pendingName='';
 var diagSteps=[];
-function dg(t){diagSteps.push(t);const e=$('dgSteps');if(e)e.textContent=diagSteps.slice(-7).join(' → ')}
+function dg(t){diagSteps.push(t);if(t==='listo'||t==='formulario'||t==='emparejar')setTimeout(bootOk,2500);try{localStorage.setItem('luma_boot',diagSteps.slice(-9).join(' → '))}catch(x){}const e=$('dgSteps');if(e)e.textContent=diagSteps.slice(-7).join(' → ')}
+function bootOk(){try{localStorage.setItem('luma_boot','ok')}catch(e){}}
+function bootRetry(){bootOk();location.reload()}
+async function bootClean(){
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+  try{Object.keys(localStorage).filter(k=>/^firebase|^firestore/i.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{const names=indexedDB.databases?(await indexedDB.databases()).map(d=>d.name):['firebaseLocalStorageDb'];await Promise.all(names.filter(Boolean).map(n=>new Promise(r=>{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=q.onblocked=()=>r()})))}catch(e){}
+  bootOk();location.reload();
+}
 window.addEventListener('error',e=>dg('ERR '+(e.message||'')));
 window.addEventListener('unhandledrejection',e=>dg('RECHAZO '+((e.reason&&(e.reason.code||e.reason.message))||e.reason)));
 function slowGate(){
@@ -572,7 +587,7 @@ async function onUser(u){
   }catch(e){showError(e)}
 }
 function enter(){
-  db=makeOnlineDB();subscribe();hideGate();
+  dg('entrando a la app');db=makeOnlineDB();subscribe();dg('suscrito');hideGate();dg('listo');
   if(sharingOn())startWatch();
 }
 function showError(e){gate('<div class="card"><h3>Algo salió mal</h3><p class="sub">'+esc(fbMsg(e))+'</p><button class="btn" onclick="location.reload()">Reintentar</button></div>')}
@@ -585,6 +600,7 @@ function fbMsg(e){
 }
 
 function showAuth(mode){
+  dg('formulario');
   if(mode)authMode=mode;
   const up=authMode==='up';
   gate(`<h1>Nuestro espacio ♡</h1><p class="sub">Un lugar privado para dos.</p>
@@ -595,8 +611,8 @@ function showAuth(mode){
   <label>Contraseña</label><input id="aPass" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres">
   <div class="err" id="aErr"></div>
   <button class="btn" style="width:100%;margin-top:8px" onclick="doAuth()">${up?'Crear cuenta':'Entrar'}</button>
-  <div class="or-sep"><span>o</span></div>
-  <button class="btn ghost g-btn" style="width:100%" onclick="googleAuth()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.2 7-10.3 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg> Continuar con Google</button>
+  ${window.Capacitor&&!nativeGoogle()?'<p class="sub" style="text-align:center;margin:12px 0 0">En la app entra con correo y contraseña. Si usabas Google, crea tu contraseña desde Chrome en Configuración → Cuenta.</p>':`  <div class="or-sep"><span>o</span></div>
+  <button class="btn ghost g-btn" style="width:100%" onclick="googleAuth()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.2 7-10.3 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg> Continuar con Google</button>`}
   ${up?'':'<div style="margin-top:10px;text-align:center"><button class="btn ghost small" onclick="resetPass()">Olvidé mi contraseña</button></div>'}
   </div>`);
 }
@@ -615,8 +631,20 @@ async function doAuth(){
     dg('login ok');
   }catch(e){dg('login error '+(e&&e.code));authErr(fbMsg(e))}
 }
+function nativeGoogle(){try{return !!(window.Capacitor&&Capacitor.isPluginAvailable&&Capacitor.isPluginAvailable('FirebaseAuthentication'))}catch(e){return false}}
 async function googleAuth(){
   authErr('');
+  if(nativeGoogle()){
+    try{
+      authErr('Abriendo Google…');dg('google nativo');
+      const P=Capacitor.registerPlugin('FirebaseAuthentication');
+      const r=await P.signInWithGoogle({skipNativeAuth:true});
+      const c=r&&r.credential;if(!c||!(c.idToken||c.accessToken)){authErr('Google no devolvió la sesión. Inténtalo otra vez.');return}
+      authErr('Entrando…');
+      await fb.signInWithCredential(auth,fb.GoogleAuthProvider.credential(c.idToken||null,c.accessToken||null));
+    }catch(e){dg('google nativo error '+(e&&(e.code||e.message)));const m=String((e&&(e.message||e.code))||'');authErr(/cancel/i.test(m)?'':'No se pudo entrar con Google: '+m.slice(0,160))}
+    return;
+  }
   try{
     const pr=new fb.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
     try{await fb.signInWithPopup(auth,pr)}
@@ -634,6 +662,7 @@ async function resetPass(){
 async function logout(){closeModal();unsubAll();try{await db.signOut()}catch(e){}}
 
 function showPair(msg){
+  dg('emparejar');
   gate(`<h1>Hola, ${esc(me.name)} ♡</h1><p class="sub">Ahora conecten sus cuentas para compartir su espacio.</p>
   <div class="card" style="margin-top:18px"><h3>Soy el primero en entrar</h3><p class="sub">Crea el espacio y comparte el código con tu pareja.</p><button class="btn" style="width:100%" onclick="createCouple()">Crear nuestro espacio</button></div>
   <div class="card"><h3>Mi pareja ya creó el espacio</h3><label>Código</label><input id="jCode" autocapitalize="characters" autocomplete="off" placeholder="Ej. K7M2PQ9XTA" style="letter-spacing:.12em;text-transform:uppercase"><button class="btn" style="width:100%;margin-top:12px" onclick="joinCouple()">Unirme</button></div>
