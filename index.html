@@ -553,7 +553,7 @@ async function boot(){
 
 let authMode='in',pendingName='';
 var diagSteps=[];
-function dg(t){diagSteps.push(t);if(t==='listo'||t==='formulario'||t==='emparejar')setTimeout(bootOk,2500);try{localStorage.setItem('luma_boot',diagSteps.slice(-9).join(' → '))}catch(x){}const e=$('dgSteps');if(e)e.textContent=diagSteps.slice(-7).join(' → ')}
+function dg(t){diagSteps.push(t);if(t==='listo'||t==='formulario'||t==='emparejar')setTimeout(bootOk,2500);try{localStorage.setItem('luma_boot',diagSteps.slice(-9).join(' → '))}catch(x){}}
 function bootOk(){try{localStorage.setItem('luma_boot','ok')}catch(e){}}
 function bootRetry(){bootOk();location.reload()}
 async function bootClean(){
