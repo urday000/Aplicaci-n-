@@ -4,21 +4,21 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:background="@drawable/widget_bg"
-    android:padding="12dp">
+    android:padding="8dp">
 
     <TextView
         android:id="@+id/wDays"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="36sp"
+        android:textSize="40sp"
         android:textStyle="bold"
         android:textColor="#8665A2" />
 
-    <TextView
+    <Chronometer
+        android:id="@+id/wClock"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="días juntos ♡"
-        android:textSize="13sp"
-        android:textColor="#82758E" />
+        android:textSize="18sp"
+        android:textColor="#82758E"
+        android:visibility="gone" />
 </LinearLayout>
