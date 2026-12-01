@@ -535,7 +535,8 @@ async function boot(){
     fb=Object.assign({},au,f);
     const app=a.initializeApp(CFG);
     auth=au.getAuth(app);
-    try{fs=f.initializeFirestore(app,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})})}catch(e){fs=f.getFirestore(app)}
+    const inApp=!!(window.Capacitor||/; wv\)/.test(navigator.userAgent));dg('app '+(inApp?'instalada':'navegador'));
+    try{fs=f.initializeFirestore(app,{experimentalAutoDetectLongPolling:true,localCache:inApp?f.memoryLocalCache():f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})})}catch(e){dg('fs1 '+(e&&e.message));try{fs=f.getFirestore(app)}catch(e2){fs=f.initializeFirestore(app,{experimentalForceLongPolling:true})}}
     au.onAuthStateChanged(auth,onUser);
   }catch(e){
     console.error(e);
@@ -544,17 +545,27 @@ async function boot(){
 }
 
 let authMode='in',pendingName='';
+var diagSteps=[];
+function dg(t){diagSteps.push(t);const e=$('dgSteps');if(e)e.textContent=diagSteps.slice(-7).join(' → ')}
+window.addEventListener('error',e=>dg('ERR '+(e.message||'')));
+window.addEventListener('unhandledrejection',e=>dg('RECHAZO '+((e.reason&&(e.reason.code||e.reason.message))||e.reason)));
+function slowGate(){
+  if(!$('dgSteps'))return;
+  gate('<div class="card"><h3>Está tardando más de lo normal</h3><p class="sub">Revisa tu internet. Si sigue igual, toca Reintentar. Si te lo piden, manda esta línea:</p><p class="sub" style="word-break:break-word;font-size:12px">'+esc(diagSteps.slice(-8).join(' → '))+'</p><button class="btn" style="width:100%" onclick="location.reload()">Reintentar</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="logout()">Cerrar sesión</button></div>');
+}
 async function onUser(u){
   unsubAll();S=freshState();quizView=null;
   if(!u){showAuth();return}
   me={uid:u.uid,name:(u.email||'tu').split('@')[0]};
+  gate('<div class="card"><h3>Entrando…</h3><p class="sub" id="dgSteps"></p></div>');dg('sesión ok');setTimeout(slowGate,15000);
   try{
-    const us=await fb.getDoc(fb.doc(fs,'users',u.uid));
+    dg('leyendo perfil');
+    const us=await fb.getDoc(fb.doc(fs,'users',u.uid));dg('perfil ok');
     const ud=us.exists()?us.data():{};
     if(!ud.name){ud.name=pendingName||(u.displayName||'').split(' ')[0]||me.name;await fb.setDoc(fb.doc(fs,'users',u.uid),{name:ud.name},{merge:true})}
     me.name=ud.name;
     if(ud.coupleId){
-      const cs=await fb.getDoc(fb.doc(fs,'couples',ud.coupleId));
+      dg('leyendo pareja');const cs=await fb.getDoc(fb.doc(fs,'couples',ud.coupleId));dg('pareja ok');
       if(cs.exists()&&(cs.data().members||[]).includes(u.uid)){cid=ud.coupleId;enter();return}
     }
     showPair();
@@ -593,7 +604,7 @@ const authErr=t=>{const e=$('aErr');if(e)e.textContent=t};
 async function doAuth(){
   const email=$('aEmail').value.trim(),pass=$('aPass').value;
   if(!email||!pass)return authErr('Escribe tu correo y contraseña.');
-  authErr('');
+  authErr('Entrando…');dg('login enviado');
   try{
     if(authMode==='up'){
       const n=$('aName').value.trim();
@@ -601,7 +612,8 @@ async function doAuth(){
       pendingName=n;
       await fb.createUserWithEmailAndPassword(auth,email,pass);
     }else await fb.signInWithEmailAndPassword(auth,email,pass);
-  }catch(e){authErr(fbMsg(e))}
+    dg('login ok');
+  }catch(e){dg('login error '+(e&&e.code));authErr(fbMsg(e))}
 }
 async function googleAuth(){
   authErr('');
@@ -659,6 +671,20 @@ async function joinCouple(){
     await fb.setDoc(fb.doc(fs,'users',me.uid),{name:me.name,coupleId:code},{merge:true});
     cid=code;enter();
   }catch(e){pairErr(fbMsg(e))}
+}
+function passSection(){
+  const u=auth&&auth.currentUser;if(!u||!u.email)return '';
+  const has=(u.providerData||[]).some(x=>x.providerId==='password');
+  if(has)return `<div class="sethead">Contraseña</div><p class="sub">✅ Puedes entrar con tu correo <b>${esc(u.email)}</b> y tu contraseña, también desde la app instalada.</p>`;
+  return `<div class="sethead">Entrar sin Google</div><p class="sub">Ahora entras con Google. Crea una contraseña para poder entrar también con tu correo, por ejemplo desde la app instalada (APK), donde Google no siempre funciona. Es la misma cuenta y los mismos datos.</p><label>Correo</label><input value="${esc(u.email)}" readonly><label>Nueva contraseña (mínimo 6)</label><input id="newPass" type="password" autocomplete="new-password"><div class="err" id="passErr"></div><button class="btn secondary" style="margin-top:8px" onclick="createPassword()">Crear contraseña</button>`;
+}
+async function createPassword(){
+  const u=auth.currentUser,pw=($('newPass')||{}).value||'',er=$('passErr');
+  if(pw.length<6){er.textContent='Mínimo 6 caracteres.';return}
+  try{
+    await fb.linkWithCredential(u,fb.EmailAuthProvider.credential(u.email,pw));
+    alert('Listo ♡ Ya puedes entrar con '+u.email+' y tu contraseña.');renderSettingsBody();
+  }catch(e){er.textContent=e&&e.code==='auth/requires-recent-login'?'Por seguridad, cierra sesión, entra con Google otra vez y vuelve a intentarlo.':fbMsg(e)}
 }
 async function unlinkCouple(){
   if(!ONLINE||!cid)return;
@@ -803,7 +829,7 @@ function tabContador(){
   <div class="segs">${[[1,'Lunes'],[0,'Domingo']].map(x=>`<button class="${PREFS.week===x[0]?'sel':''}" onclick="setWeek(${x[0]})">${x[1]}</button>`).join('')}</div>`;
 }
 function tabDatos(){
-  if(ONLINE){const pp=partner();return (pp?`<div class="sethead">Vinculación</div><p class="sub">✅ Vinculados con <b>${esc(pp.name)}</b>. El código de este espacio ya no sirve para que otra persona se una.</p>`:`<div class="sethead">Código de nuestro espacio</div><div class="code" style="font-size:18px">${esc(cid)}</div><button class="btn ghost small" onclick="shareCode('${esc(cid)}')">Compartir código</button><p class="sub" style="margin-top:8px">Cuando tu pareja se una, el código deja de funcionar.</p>`)+`<div class="sethead">Sesión</div><p class="sub">Tus datos están en la nube y se sincronizan solos; no hace falta hacer copias.</p><button class="btn ghost" onclick="logout()">Cerrar sesión</button><div class="sethead" style="margin-top:20px">Desvincular</div><p class="sub">Cerrar sesión solo sale de este celular; tu cuenta sigue vinculada. Si desvinculas, tu cuenta deja de sincronizarse con la de tu pareja y empiezas de cero: ya no verás sus cosas ni ella/él las tuyas nuevas. Lo que ya compartieron queda en el espacio de tu pareja.</p><button class="btn ghost danger" onclick="unlinkCouple()">💔 Desvincular de mi pareja</button>`}
+  if(ONLINE){const pp=partner();return (pp?`<div class="sethead">Vinculación</div><p class="sub">✅ Vinculados con <b>${esc(pp.name)}</b>. El código de este espacio ya no sirve para que otra persona se una.</p>`:`<div class="sethead">Código de nuestro espacio</div><div class="code" style="font-size:18px">${esc(cid)}</div><button class="btn ghost small" onclick="shareCode('${esc(cid)}')">Compartir código</button><p class="sub" style="margin-top:8px">Cuando tu pareja se una, el código deja de funcionar.</p>`)+passSection()+`<div class="sethead">Sesión</div><p class="sub">Tus datos están en la nube y se sincronizan solos; no hace falta hacer copias.</p><button class="btn ghost" onclick="logout()">Cerrar sesión</button><div class="sethead" style="margin-top:20px">Desvincular</div><p class="sub">Cerrar sesión solo sale de este celular; tu cuenta sigue vinculada. Si desvinculas, tu cuenta deja de sincronizarse con la de tu pareja y empiezas de cero: ya no verás sus cosas ni ella/él las tuyas nuevas. Lo que ya compartieron queda en el espacio de tu pareja.</p><button class="btn ghost danger" onclick="unlinkCouple()">💔 Desvincular de mi pareja</button>`}
   return `<div class="sethead">Copia de seguridad</div><p class="sub">Tus cartas, fechas, planes y recuerdos se guardan solo en este celular. Descarga una copia de vez en cuando para no perderlos si cambias de teléfono o se borran los datos del navegador.</p>
   <div class="row"><button class="btn secondary grow" onclick="downloadBackup()">⬇ Descargar copia</button><label class="btn ghost grow" style="margin:0;text-align:center">⬆ Restaurar<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0])"></label></div>`;
 }
