@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "837302638752",
+    "project_id": "personal-9db18",
+    "storage_bucket": "personal-9db18.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:837302638752:android:cb3546fd7d955f2a5d11c5",
+        "android_client_info": {
+          "package_name": "com.luma.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "837302638752-tntm3a78micdq7mdopl617b0ieh370ec.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.luma.app",
+            "certificate_hash": "8f739aacea6687c3b38265bca71b963a9b655285"
+          }
+        },
+        {
+          "client_id": "837302638752-c6ar67saubg5rm1h6p4a2ukdg25506cs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCIDS7WqndI3XSVrWl_PS78fK9tFve2w68"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "837302638752-c6ar67saubg5rm1h6p4a2ukdg25506cs.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
