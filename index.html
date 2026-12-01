@@ -385,7 +385,7 @@ applyTheme();
 <p class="sub" id="cinemaVideoNote">YouTube y enlaces directos se mantienen sincronizados: si uno pausa, avanza o retrocede, el otro lo ve igual. Los archivos del teléfono son solo de este dispositivo.</p>
 <div class="syncbar hidden" id="fileBar"><span id="fileShareStatus">Tu archivo se ve solo en tu celular.</span><button class="btn small" id="fileShareBtn" onclick="toggleFileShare()">📤 Transmitir a mi pareja</button></div>
 <div class="syncbar" id="syncBar"><span id="syncText">Elijan un video para verlo juntos.</span><button class="btn secondary small hidden" id="syncBtn" onclick="pbApply(true)">↻ Sincronizar</button></div>
-<div class="callbox" id="callBox"><span class="callst" id="callStatus">🎙 Voz: se activa sola al entrar</span><button class="btn small hidden" id="callBtn" onclick="startCall()">Activar voz</button><button class="btn small hidden" id="callAnswerBtn" onclick="answerCall()">Contestar</button><button class="btn secondary small hidden" id="callMuteBtn" onclick="toggleCallMute()">🎤 Mic activado</button><button class="btn ghost small hidden" id="callHangBtn" onclick="callSession?hangupCall(true):declineCall()">Colgar</button><audio id="callAudio" autoplay playsinline></audio></div>
+<div class="callbox" id="callBox"><span class="callst" id="callStatus">🎙 Micrófono apagado</span><button class="btn small hidden" id="callBtn" onclick="startCall()">🎤 Activar micrófono</button><button class="btn small hidden" id="callAnswerBtn" onclick="answerCall()">Contestar</button><button class="btn secondary small hidden" id="callMuteBtn" onclick="toggleCallMute()">🎤 Mic activado</button><button class="btn ghost small hidden" id="callHangBtn" onclick="callSession?hangupCall(true):declineCall()">Colgar</button><audio id="callAudio" autoplay playsinline></audio></div>
 <details class="share-details"><summary>▣ Compartir pantalla (avanzado)</summary><div class="card" style="background:var(--hero2);margin-top:10px"><h3>Compartir pantalla</h3><p class="sub">Solo funciona desde una computadora (los celulares no lo permiten). Abre el video en otra pestaña o ventana y compártela; tu pareja la ve aquí. Antes de compartir, evita mostrar información privada.</p><div class="row"><button class="btn" id="screenShareBtn" onclick="startScreenShare()">▣ Compartir pantalla</button><button class="btn secondary" id="screenPauseBtn" onclick="toggleScreenPause()" disabled>⏸ Pausar</button><button class="btn secondary" id="screenStopBtn" onclick="stopScreenShare()" disabled>Detener</button></div><div id="screenShareStatus" class="sub" style="margin-top:8px">No estás compartiendo pantalla.</div><p class="sub" style="margin-top:8px">Para hablar mientras ven, usen el botón Llamar. Ambos necesitan internet y tener Nuestro espacio abierto.</p></div></details>
 <div class="row" style="margin-top:12px"><button class="btn secondary" onclick="closeCinema()">Cerrar Cine</button><button class="btn ghost small hidden" id="cinemaUndoBtn" onclick="undoCinemaClose()">Deshacer cierre</button></div><div class="cinema-chat"><h3>Chat mientras vemos</h3><div id="cinemaChatMessages" class="cinema-chat-messages"></div><div class="row"><input id="cinemaChatInput" placeholder="Escribe un mensaje…" style="flex:1"><button class="btn small" onclick="sendCinemaMessage()">Enviar</button></div><div id="cinemaChatSaveStatus" class="sub" style="margin-top:8px"></div><div id="cinemaSavedChats"></div></div></div>
 </section>
@@ -565,14 +565,14 @@ async function bootClean(){
 window.addEventListener('error',e=>dg('ERR '+(e.message||'')));
 window.addEventListener('unhandledrejection',e=>dg('RECHAZO '+((e.reason&&(e.reason.code||e.reason.message))||e.reason)));
 function slowGate(){
-  if(!$('dgSteps'))return;
+  if(!$('dgSteps')||$('gate').classList.contains('hidden'))return;
   gate('<div class="card"><h3>Está tardando más de lo normal</h3><p class="sub">Revisa tu internet. Si sigue igual, toca Reintentar. Si te lo piden, manda esta línea:</p><p class="sub" style="word-break:break-word;font-size:12px">'+esc(diagSteps.slice(-8).join(' → '))+'</p><button class="btn" style="width:100%" onclick="location.reload()">Reintentar</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="logout()">Cerrar sesión</button></div>');
 }
 async function onUser(u){
   unsubAll();S=freshState();quizView=null;
   if(!u){showAuth();return}
   me={uid:u.uid,name:(u.email||'tu').split('@')[0]};
-  gate('<div class="card"><h3>Entrando…</h3><p class="sub" id="dgSteps"></p></div>');dg('sesión ok');setTimeout(slowGate,15000);
+  gate('<div class="card"><h3>Entrando…</h3><p class="sub" id="dgSteps"></p></div>');dg('sesión ok');clearTimeout(window.slowT);window.slowT=setTimeout(slowGate,15000);
   try{
     dg('leyendo perfil');
     const us=await fb.getDoc(fb.doc(fs,'users',u.uid));dg('perfil ok');
@@ -587,7 +587,7 @@ async function onUser(u){
   }catch(e){showError(e)}
 }
 function enter(){
-  dg('entrando a la app');db=makeOnlineDB();subscribe();dg('suscrito');hideGate();dg('listo');
+  dg('entrando a la app');db=makeOnlineDB();subscribe();dg('suscrito');clearTimeout(window.slowT);hideGate();dg('listo');
   if(sharingOn())startWatch();
 }
 function showError(e){gate('<div class="card"><h3>Algo salió mal</h3><p class="sub">'+esc(fbMsg(e))+'</p><button class="btn" onclick="location.reload()">Reintentar</button></div>')}
@@ -2039,7 +2039,6 @@ function callUI(){
   const show=(id,on)=>{const e=$(id);if(e)e.classList.toggle('hidden',!on)};
   show('callBtn',!inCall&&!incoming);show('callAnswerBtn',incoming);show('callMuteBtn',inCall);show('callHangBtn',inCall||incoming);
   box.classList.toggle('live',inCall);
-  if(incoming&&onCinema()&&callAuto!==st.session){callAuto=st.session;answerCall();return}
   if(incoming){callMsg('📞 Tu pareja te está llamando…');if(callRang!==st.session){callRang=st.session;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}if(!onCinema())showToast('📞 Tu pareja te está llamando · abre Cine',9000)}}
   else if(!inCall&&!callRole){const t=$('callStatus');if(t&&/llamando|conectando|En llamada|inestable/i.test(t.textContent))callMsg('🎙 Voz apagada')}
   // sesión vieja: la pareja empezó una nueva
@@ -2051,17 +2050,7 @@ function callUI(){
 
 function onCinema(){const c=$('cinema');return !!(c&&c.classList.contains('active'))}
 /* Voz automática: al entrar al Cine se conecta sola; el micrófono se apaga con un botón. */
-function cinemaEnter(){
-  if(!pbOn()||callSession)return;
-  const mine=me.uid<partnerUid();
-  clearTimeout(callAuto2);
-  callAuto2=setTimeout(()=>{
-    if(!onCinema()||callSession)return;
-    const st=callState();
-    if(st&&st.state==='ringing'&&st.owner!==me.uid&&Date.now()-st.at<75000){callAuto=st.session;answerCall();return}
-    startCall();
-  },mine?600:2600);
-}
+function cinemaEnter(){clearTimeout(callAuto2)}
 var callAuto2=null;
 function cinemaLeave(){clearTimeout(callAuto2);if(callSession)hangupCall(true)}
 function declineCall(){db.update('cinemaRooms',CINEMA_ID,{call:null,updatedAt:Date.now()}).catch(()=>{})}
