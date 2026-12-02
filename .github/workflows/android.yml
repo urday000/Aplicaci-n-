@@ -74,6 +74,12 @@ jobs:
           mkdir -p ~/.android
           cp debug.keystore ~/.android/debug.keystore
 
+      - name: Mostrar huella de la llave
+        run: keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep SHA1
+
+      - name: Versión nueva en cada build
+        run: sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+
       - name: Compilar APK
         run: |
           cd android
