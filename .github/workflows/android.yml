@@ -25,7 +25,7 @@ jobs:
       - name: Instalar Capacitor
         run: |
           npm install
-          npm install @capacitor/preferences@6   # NUEVO: guarda datos para los widgets
+          npm install @capacitor/preferences@6
 
       - name: Preparar página de respaldo
         run: |
@@ -42,8 +42,11 @@ jobs:
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 23/' android/variables.gradle
           sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
 
-      - name: Añadir widgets   # NUEVO
+      - name: Añadir widgets
         run: python3 widgets/add_widgets.py
+
+      - name: Añadir compartir pantalla
+        run: python3 nativo/add_nativo.py
 
       - name: Permisos (ubicación, micrófono, cámara, avisos)
         run: |
