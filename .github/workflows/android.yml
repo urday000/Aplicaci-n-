@@ -25,7 +25,7 @@ jobs:
       - name: Instalar Capacitor
         run: |
           npm install
-          npm install @capacitor/preferences@6
+          npm install @capacitor/preferences@6 @capacitor-firebase/authentication@6
 
       - name: Preparar página de respaldo
         run: |
@@ -41,6 +41,9 @@ jobs:
           [ -f google-services.json ] && cp google-services.json android/app/google-services.json || echo "Falta apk/google-services.json"
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 23/' android/variables.gradle
           sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
+
+      - name: Añadir Google a Gradle
+        run: python3 nativo/add_google.py
 
       - name: Añadir widgets
         run: python3 widgets/add_widgets.py
