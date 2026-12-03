@@ -31,7 +31,7 @@ public class ScreenShareService extends Service {
 
     private static final String CHANNEL_ID = "luma_screen";
     private static final int NOTIF_ID = 77;
-    private static final long FRAME_INTERVAL_MS = 800;
+    private static final long FRAME_INTERVAL_MS = 2000;
 
     private MediaProjection projection;
     private VirtualDisplay display;
@@ -116,7 +116,7 @@ public class ScreenShareService extends Service {
                 img.getWidth() + rowPadding / pixelStride, img.getHeight(), Bitmap.Config.ARGB_8888);
             bmp.copyPixelsFromBuffer(plane.getBuffer());
             ByteArrayOutputStream out = new ByteArrayOutputStream();
-            bmp.compress(Bitmap.CompressFormat.JPEG, 60, out);
+            bmp.compress(Bitmap.CompressFormat.JPEG, 50, out);
             bmp.recycle();
             ScreenSharePlugin.emitFrame(Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP));
         } catch (Exception e) {

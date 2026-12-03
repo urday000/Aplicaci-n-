@@ -1834,14 +1834,47 @@ async function finishCinemaClose(choice){if(callSession)hangupCall(true);stopCin
 async function approveCinemaChatSave(){const r=cinemaRoom(),session=r.chatSessionClosed||cinemaSessionId(),approvals=[...(r.chatSaveApprovals||[])];if(!approvals.includes(me.uid))approvals.push(me.uid);const pid=ONLINE?((partner()||{}).uid||''):'partner';if(pid&&!approvals.includes(pid)){showToast('Falta la aprobación de tu pareja',1800);await db.update('cinemaRooms',CINEMA_ID,{chatSaveApprovals:approvals});return}const saved=[...(r.savedSessions||[])];if(!saved.includes(session))saved.push(session);await db.update('cinemaRooms',CINEMA_ID,{chatSaveApprovals:approvals,savedSessions:saved,chatSaveApproved:true});showToast('Chat guardado en sus recuerdos',1600);renderCinema()}
 async function undoCinemaClose(){const r=cinemaRoom();if((!r.undoVideoUrl&&!r.undoVideoLocal)||Date.now()>Number(r.undoUntil||0)){showToast('Ya no se puede deshacer',1400);return}try{await db.update('cinemaRooms',CINEMA_ID,{videoUrl:r.undoVideoUrl||'',undoVideoUrl:'',undoVideoLocal:false,undoUntil:0,closeChoice:'',updatedAt:Date.now()});const player=$('cinemaPlayer');player.dataset.src='';if(r.undoVideoLocal&&cinemaLocalUrl)player.innerHTML=`<video controls playsinline style="width:100%;height:100%;max-height:360px;border-radius:16px" src="${cinemaLocalUrl}"></video>`;renderCinema();showToast('Cine restaurado',1300)}catch(e){alert(fbMsg(e))}}
 async function sendCinemaMessage(){const input=$('cinemaChatInput'),msg=(input.value||'').trim();if(!msg)return;input.value='';try{await db.add('cinemaChat',{roomId:CINEMA_ID,sessionId:cinemaSessionId(),by:me.uid,name:profName(me.uid),text:msg,ts:Date.now(),saved:false})}catch(e){alert(fbMsg(e))}}
+let nativeFrameAt=0,nativeRemoteL=null;
+function nativeBoxRemote(){
+  let b=$('nativeRemoteBox');
+  if(!b){
+    const p=$('cinemaPlayer');
+    if(!p)return null;
+    b=document.createElement('div');
+    b.id='nativeRemoteBox';
+    b.className='hidden';
+    b.style.cssText='margin:10px 0;background:#120e18;border-radius:14px;padding:6px;text-align:center';
+    b.innerHTML='<div style="color:#fff;font-size:12px;font-weight:700;margin-bottom:6px">Pantalla compartida desde el celular</div><img id="nativeRemoteImg" alt="" style="width:100%;max-height:420px;object-fit:contain;border-radius:10px">';
+    p.insertAdjacentElement('afterend',b);
+  }
+  return b;
+}
+function startNativeRemote(){
+  if(nativeRemoteL||!ONLINE||!cid||!fb||!fs||!me)return;
+  nativeRemoteL=fb.onSnapshot(fb.doc(fs,'couples',cid,'cinemaFrames','current'),snap=>{
+    const d=snap.data?snap.data():null;
+    const b=nativeBoxRemote();
+    if(!b)return;
+    if(!d||!d.img||d.by===me.uid||Date.now()-(d.at||0)>8000){b.classList.add('hidden');return}
+    $('nativeRemoteImg').src='data:image/jpeg;base64,'+d.img;
+    b.classList.remove('hidden');
+  },()=>{});
+}
+function pushNativeFrame(b64){
+  if(!ONLINE||!cid||!fb||!fs||!me)return;
+  const now=Date.now();
+  if(now-nativeFrameAt<2000)return;
+  nativeFrameAt=now;
+  fb.setDoc(fb.doc(fs,'couples',cid,'cinemaFrames','current'),{img:b64,at:now,by:me.uid},{merge:true}).catch(()=>{});
+}
 async function testNativeShare(){
   const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenShare;
   if(!P)return;
   try{
     if(!window.__nativeL){
       window.__nativeL=true;
-      P.addListener('frame',d=>{const i=$('nativeImg');if(i){i.src='data:image/jpeg;base64,'+d.data;$('nativeBox').classList.remove('hidden')}});
-      P.addListener('stopped',()=>{$('nativeBox').classList.add('hidden');showToast('Captura detenida',2500)});
+      P.addListener('frame',d=>{pushNativeFrame(d.data);const i=$('nativeImg');if(i){i.src='data:image/jpeg;base64,'+d.data;$('nativeBox').classList.remove('hidden')}});
+      P.addListener('stopped',()=>{if(ONLINE&&cid&&fb&&fs)fb.setDoc(fb.doc(fs,'couples',cid,'cinemaFrames','current'),{img:'',at:0,by:''},{merge:true}).catch(()=>{});$('nativeBox').classList.add('hidden');showToast('Captura detenida',2500)});
     }
     const r=await P.requestCapture();
     showToast(r&&r.granted?'Captura iniciada. Verás una vista previa abajo.':'No se dio el permiso de pantalla',3000);
@@ -2149,7 +2182,7 @@ function renderFs(){
   $('fsMsgs').innerHTML=fsList.slice(-6).map(m=>`<div class="fs-msg${m.own?' own':''}">${esc(m.t)}</div>`).join('');
   $('fsHide').innerHTML=fsHidden?'💬'+(fsUnread>0?`<span class="fs-badge">${fsUnread>99?'99+':fsUnread}</span>`:''):'›';
 }
-function renderCinema(){const as=cinemaRoom().activeShare;if(shareRole==='receiver'&&shareSession&&!stoppingShare&&!(as&&as.session===shareSession))stopScreenShare();renderCinemaBase();syncNote();callUI();pbApply();fsIncoming()}
+function renderCinema(){startNativeRemote();const as=cinemaRoom().activeShare;if(shareRole==='receiver'&&shareSession&&!stoppingShare&&!(as&&as.session===shareSession))stopScreenShare();renderCinemaBase();syncNote();callUI();pbApply();fsIncoming()}
 // ---- Actualización automática: detecta cuando se publicó una versión nueva ----
 let pageSig=null,updShown=false;
 async function pageSignature(){try{const r=await fetch('index.html',{method:'HEAD',cache:'no-store'});if(!r.ok)return null;return r.headers.get('etag')||r.headers.get('last-modified')||null}catch(e){return null}}
