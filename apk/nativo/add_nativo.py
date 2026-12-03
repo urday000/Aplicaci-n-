@@ -6,6 +6,7 @@ pkg = os.path.join(base, 'java/com/luma/app')
 os.makedirs(pkg, exist_ok=True)
 
 shutil.copy('nativo/java/ScreenSharePlugin.java', pkg)
+shutil.copy('nativo/java/ScreenShareService.java', pkg)
 
 main = os.path.join(pkg, 'MainActivity.java')
 open(main, 'w', encoding='utf-8').write('''package com.luma.app;
@@ -23,4 +24,19 @@ public class MainActivity extends BridgeActivity {
 }
 ''')
 
-print('Compartir pantalla añadido')
+manifest = os.path.join(base, 'AndroidManifest.xml')
+txt = open(manifest, encoding='utf-8').read()
+if 'ScreenShareService' not in txt:
+    perms = (
+        '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n'
+        '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />\n'
+    )
+    service = (
+        '    <service android:name=".ScreenShareService" android:exported="false"'
+        ' android:foregroundServiceType="mediaProjection" />\n'
+    )
+    txt = txt.replace('<application', perms + '    <application', 1)
+    txt = txt.replace('</application>', service + '    </application>', 1)
+    open(manifest, 'w', encoding='utf-8').write(txt)
+
+print('Compartir pantalla (captura) añadido')
