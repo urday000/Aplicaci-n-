@@ -1,0 +1,99 @@
+name: Crear APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar Capacitor
+        run: |
+          npm install
+          npm install @capacitor/preferences@6 @capacitor-firebase/authentication@6
+
+      - name: Preparar página de respaldo
+        run: |
+          mkdir -p www
+          cp ../index.html www/
+          for f in sw.js firebase-config.js imagekit-config.js; do [ -f ../$f ] && cp ../$f www/ || true; done
+
+      - name: Crear proyecto Android
+        run: npx cap add android
+
+      - name: Google nativo (google-services.json y versión mínima)
+        run: |
+          [ -f google-services.json ] && cp google-services.json android/app/google-services.json || echo "Falta apk/google-services.json"
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 23/' android/variables.gradle
+          sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
+
+      - name: Añadir Google a Gradle
+        run: python3 nativo/add_google.py
+
+      - name: Añadir widgets
+        run: python3 widgets/add_widgets.py
+
+      - name: Añadir compartir pantalla
+        run: python3 nativo/add_nativo.py
+
+      - name: Permisos (ubicación, micrófono, cámara, avisos)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO MODIFY_AUDIO_SETTINGS CAMERA POST_NOTIFICATIONS; do
+            sed -i "s#<application#<uses-permission android:name=\"android.permission.$p\" />\n    <application#" $M
+          done
+
+      - name: Icono de corazón
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+          convert -size 1024x1024 xc:'#c98a8a' -fill '#fffaf5' -draw "path 'M512,830 C190,600 150,380 296,296 C400,240 482,288 512,360 C542,288 624,240 728,296 C874,380 834,600 512,830 Z'" icon.png
+          R=android/app/src/main/res
+          rm -rf $R/mipmap-anydpi-v26
+          for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $d
+            convert icon.png -resize ${2}x${2} $R/mipmap-$1/ic_launcher.png
+            cp $R/mipmap-$1/ic_launcher.png $R/mipmap-$1/ic_launcher_round.png
+            rm -f $R/mipmap-$1/ic_launcher_foreground.png
+          done
+
+      - name: Llave de firma fija (para que Google y las actualizaciones funcionen)
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+
+      - name: Mostrar huella de la llave
+        run: keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep SHA1
+
+      - name: Versión nueva en cada build
+        run: sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+
+      - name: Compilar APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Publicar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Luma.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Luma ${{ github.run_number }}
+          files: apk/Luma.apk
