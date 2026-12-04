@@ -21,6 +21,8 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.util.Base64;
 import android.util.DisplayMetrics;
+import android.view.Display;
+import android.view.WindowManager;
 
 import androidx.core.app.NotificationCompat;
 
@@ -36,7 +38,26 @@ public class ScreenShareService extends Service {
     private MediaProjection projection;
     private VirtualDisplay display;
     private ImageReader reader;
+    private DisplayManager displayManager;
+    private int curW = 0;
+    private int curH = 0;
     private long lastFrame = 0;
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    private final DisplayManager.DisplayListener rotationListener = new DisplayManager.DisplayListener() {
+        @Override
+        public void onDisplayAdded(int id) {}
+
+        @Override
+        public void onDisplayRemoved(int id) {}
+
+        @Override
+        public void onDisplayChanged(int id) {
+            if (id == Display.DEFAULT_DISPLAY && projection != null) {
+                recreateDisplay();
+            }
+        }
+    };
 
     static void start(Context ctx, int resultCode, Intent data) {
         Intent i = new Intent(ctx, ScreenShareService.class);
@@ -90,15 +111,44 @@ public class ScreenShareService extends Service {
                 ScreenSharePlugin.emitStopped();
                 shutdown();
             }
-        }, new Handler(Looper.getMainLooper()));
+        }, main);
+        displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
+        displayManager.registerDisplayListener(rotationListener, main);
+        createDisplay();
+    }
 
-        DisplayMetrics m = getResources().getDisplayMetrics();
+    private DisplayMetrics screenMetrics() {
+        DisplayMetrics m = new DisplayMetrics();
+        ((WindowManager) getSystemService(Context.WINDOW_SERVICE))
+            .getDefaultDisplay().getRealMetrics(m);
+        return m;
+    }
+
+    private void createDisplay() {
+        DisplayMetrics m = screenMetrics();
+        curW = m.widthPixels / 2;
+        curH = m.heightPixels / 2;
+        reader = ImageReader.newInstance(curW, curH, PixelFormat.RGBA_8888, 2);
+        reader.setOnImageAvailableListener(r -> onFrame(r), main);
+        display = projection.createVirtualDisplay("LumaCapture", curW, curH, m.densityDpi,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader.getSurface(), null, null);
+    }
+
+    // Cuando el celular gira, se vuelve a crear la captura con el tamaño nuevo
+    private void recreateDisplay() {
+        DisplayMetrics m = screenMetrics();
         int w = m.widthPixels / 2;
         int h = m.heightPixels / 2;
-        reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2);
-        reader.setOnImageAvailableListener(r -> onFrame(r), new Handler(Looper.getMainLooper()));
-        display = projection.createVirtualDisplay("LumaCapture", w, h, m.densityDpi,
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader.getSurface(), null, null);
+        if (w == curW && h == curH) return;
+        releaseDisplay();
+        createDisplay();
+    }
+
+    private void releaseDisplay() {
+        if (display != null) display.release();
+        if (reader != null) reader.close();
+        display = null;
+        reader = null;
     }
 
     private void onFrame(ImageReader r) {
@@ -127,11 +177,15 @@ public class ScreenShareService extends Service {
     }
 
     private void shutdown() {
-        if (display != null) display.release();
-        if (reader != null) reader.close();
+        releaseDisplay();
+        if (displayManager != null) {
+            try {
+                displayManager.unregisterDisplayListener(rotationListener);
+            } catch (Exception e) {
+                // ya estaba desregistrado
+            }
+        }
         if (projection != null) projection.stop();
-        display = null;
-        reader = null;
         projection = null;
         stopForeground(true);
         stopSelf();
