@@ -1815,9 +1815,10 @@ if(d.type==='offer-update'&&shareRole==='receiver'&&sharePc){await sharePc.setRe
 if(d.type==='candidate'){const c=new RTCIceCandidate(d.candidate);if(sharePc?.remoteDescription)try{await sharePc.addIceCandidate(c)}catch(e){console.debug('ICE candidate omitido',e)}else shareCandidateQueue.push(d.candidate)}
 if(d.type==='pause-state'&&shareRole==='receiver'){const paused=!!d.paused;const o=$('sharePausedOverlay');if(o)o.classList.toggle('hidden',!paused);shareStatus(paused?'Tu pareja pausó la transmisión.':'Recibiendo la pantalla en directo.')}}
 async function startScreenShare(kind){
+  if(kind==='screen'&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenShare){testNativeShare();return}
   kind=kind==='file'?'file':'screen';
   if(!ONLINE||!partnerUid()){shareStatus('Para transmitir en vivo, las dos cuentas deben estar vinculadas.');return}
-  if(kind==='screen'&&!navigator.mediaDevices?.getDisplayMedia){shareStatus('Los celulares no permiten compartir pantalla desde el navegador (sí funciona desde una computadora). En el celular usa YouTube o «Archivo del teléfono».');return}
+  if(kind==='screen'&&!navigator.mediaDevices?.getDisplayMedia){shareStatus('En el celular, Android te pide permiso cada vez que empiezas a compartir. Acéptalo y tu pareja verá tu pantalla.');return}
   if(kind==='file'){const lv=$('cinemaLocalVid');if(!lv){fileMsg('Primero elige un archivo de video.');return}if(!(lv.captureStream||lv.mozCaptureStream)){fileMsg('Este navegador no puede transmitir archivos. Prueba con Chrome.');return}}
   const session='share-'+me.uid+'-'+Date.now();
   try{await acquireShareLock(session);if(shareHeartbeat)clearInterval(shareHeartbeat);shareHeartbeat=setInterval(()=>{if(shareSession&&shareRole==='sender')db.update('cinemaRooms',CINEMA_ID,{activeShare:{session:shareSession,owner:me.uid,recipient:partnerUid(),state:sharePaused?'paused':'live',startedAt:cinemaRoom().activeShare?.startedAt||Date.now(),heartbeatAt:Date.now()},updatedAt:Date.now()}).catch(console.warn)},30000);shareSession=session;shareRole='sender';shareKind=kind;sharePaused=false;shareCandidateQueue=[];attachShareSignalListener();screenStream=await acquireShareStream(kind);const pc=await makeSharePeer();screenStream.getTracks().forEach(t=>pc.addTrack(t,screenStream));if(micStream)micStream.getTracks().forEach(t=>pc.addTrack(t,micStream));if(kind!=='file')mountSharePlayer(screenStream,'sender');const offer=await pc.createOffer();await pc.setLocalDescription(offer);await signalShare({type:'offer',sdp:pc.localDescription.toJSON()});shareControls(true,false,true);shareStatus('Solicitando conexión a tu pareja…');fileUI();screenStream.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>stopScreenShare()));
@@ -2199,7 +2200,7 @@ async function pageSignature(){try{const r=await fetch('index.html',{method:'HEA
 async function checkUpdate(){if(!/^https?:$/.test(location.protocol)||updShown)return;const sig=await pageSignature();if(!sig)return;if(pageSig===null){pageSig=sig;return}if(sig!==pageSig){updShown=true;$('updBar').classList.remove('hidden')}}
 async function applyUpdate(){try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}const rg=await navigator.serviceWorker?.getRegistration();if(rg)await rg.update()}catch(e){}location.reload()}
 checkUpdate();setInterval(checkUpdate,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
-setInterval(()=>{const b=$('screenStopBtn');if(b&&window.__nativeActive)b.disabled=false},500);setTimeout(()=>{const b=$('nativeShareTest');if(b&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenShare)b.classList.remove('hidden')},1500);
+setInterval(()=>{const b=$('screenStopBtn');if(b&&window.__nativeActive)b.disabled=false},500);setTimeout(()=>{const b=$('nativeShareTest');},1500);
 boot();
 </script>
 </body>
