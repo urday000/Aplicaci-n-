@@ -285,6 +285,7 @@ html,body{min-height:100%;overflow-x:hidden}
 .modal{border-radius:28px 28px 0 0}.tabs button{border-radius:99px}.swatch{border-radius:15px}.swatch .chip{border-radius:12px}.meet{background:linear-gradient(140deg,var(--accent),var(--accent2));border-radius:28px}
 @media(prefers-reduced-motion:reduce){.page{animation:none}}
 
+@media (orientation:landscape) and (max-height:500px){.app{max-width:100%}}
 </style>
 <script>
 const THEMES=[
@@ -1855,9 +1856,9 @@ function startNativeRemote(){
     const d=snap.data?snap.data():null;
     const b=nativeBoxRemote();
     if(!b)return;
-    if(!d||!d.img||d.by===me.uid||Date.now()-(d.at||0)>8000){b.classList.add('hidden');return}
+    const cp=$('cinemaPlayer');if(!d||!d.img||d.by===me.uid||Date.now()-(d.at||0)>8000){b.classList.add('hidden');if(cp)cp.style.display='';return}
     $('nativeRemoteImg').src='data:image/jpeg;base64,'+d.img;
-    b.classList.remove('hidden');
+    b.classList.remove('hidden');if(cp)cp.style.display='none';
   },()=>{});
 }
 function pushNativeFrame(b64){
