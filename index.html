@@ -1855,7 +1855,7 @@ function startNativeRemote(){
     const d=snap.data?snap.data():null;
     const b=nativeBoxRemote();
     if(!b)return;
-    if(!d||!d.img||Date.now()-(d.at||0)>8000){b.classList.add('hidden');return}
+    if(!d||!d.img||d.by===me.uid||Date.now()-(d.at||0)>8000){b.classList.add('hidden');return}
     $('nativeRemoteImg').src='data:image/jpeg;base64,'+d.img;
     b.classList.remove('hidden');
   },()=>{});
@@ -1873,7 +1873,7 @@ async function testNativeShare(){
   try{
     if(!window.__nativeL){
       window.__nativeL=true;
-      P.addListener('frame',d=>{pushNativeFrame(d.data);const b=nativeBoxRemote();const i=$('nativeRemoteImg');if(b&&i){i.src='data:image/jpeg;base64,'+d.data;b.classList.remove('hidden')}});
+      P.addListener('frame',d=>{pushNativeFrame(d.data)});
       P.addListener('stopped',()=>{window.__nativeActive=false;if(ONLINE&&cid&&fb&&fs)fb.setDoc(fb.doc(fs,'couples',cid,'cinemaFrames','current'),{img:'',at:0,by:''},{merge:true}).catch(()=>{});$('nativeBox').classList.add('hidden');const rb=$('nativeRemoteBox');if(rb)rb.classList.add('hidden');showToast('Captura detenida',2500)});
     }
     const r=await P.requestCapture();
