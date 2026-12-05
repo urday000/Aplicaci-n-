@@ -3,6 +3,7 @@ package com.luma.app;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -17,6 +18,7 @@ import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
 import android.util.Base64;
@@ -33,12 +35,15 @@ public class ScreenShareService extends Service {
 
     private static final String CHANNEL_ID = "luma_screen";
     private static final int NOTIF_ID = 77;
+    private static final String ACTION_STOP = "com.luma.app.STOP_CAPTURE";
     private static final long FRAME_INTERVAL_MS = 2000;
 
     private MediaProjection projection;
     private VirtualDisplay display;
     private ImageReader reader;
     private DisplayManager displayManager;
+    private HandlerThread frameThread;
+    private Handler frameHandler;
     private int curW = 0;
     private int curH = 0;
     private long lastFrame = 0;
@@ -54,7 +59,12 @@ public class ScreenShareService extends Service {
         @Override
         public void onDisplayChanged(int id) {
             if (id == Display.DEFAULT_DISPLAY && projection != null) {
-                recreateDisplay();
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (projection != null) recreateDisplay();
+                    }
+                });
             }
         }
     };
@@ -74,13 +84,25 @@ public class ScreenShareService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null) return START_NOT_STICKY;
+        if (ACTION_STOP.equals(intent.getAction())) {
+            shutdown();
+            return START_NOT_STICKY;
+        }
         createChannel();
+
+        Intent stopIntent = new Intent(this, ScreenShareService.class);
+        stopIntent.setAction(ACTION_STOP);
+        PendingIntent stopPi = PendingIntent.getService(
+            this, 0, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
         Notification n = new NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Luma")
             .setContentText("Compartiendo tu pantalla")
             .setSmallIcon(android.R.drawable.ic_menu_camera)
             .setOngoing(true)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Detener", stopPi)
             .build();
+
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
         } else {
@@ -112,6 +134,11 @@ public class ScreenShareService extends Service {
                 shutdown();
             }
         }, main);
+
+        frameThread = new HandlerThread("LumaFrames");
+        frameThread.start();
+        frameHandler = new Handler(frameThread.getLooper());
+
         displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
         displayManager.registerDisplayListener(rotationListener, main);
         createDisplay();
@@ -129,12 +156,11 @@ public class ScreenShareService extends Service {
         curW = m.widthPixels / 2;
         curH = m.heightPixels / 2;
         reader = ImageReader.newInstance(curW, curH, PixelFormat.RGBA_8888, 2);
-        reader.setOnImageAvailableListener(r -> onFrame(r), main);
+        reader.setOnImageAvailableListener(r -> onFrame(r), frameHandler);
         display = projection.createVirtualDisplay("LumaCapture", curW, curH, m.densityDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader.getSurface(), null, null);
     }
 
-    // Cuando el celular gira, se vuelve a crear la captura con el tamaño nuevo
     private void recreateDisplay() {
         DisplayMetrics m = screenMetrics();
         int w = m.widthPixels / 2;
@@ -151,6 +177,7 @@ public class ScreenShareService extends Service {
         reader = null;
     }
 
+    // Se ejecuta en el hilo de fondo: no traba la pantalla del celular
     private void onFrame(ImageReader r) {
         Image img = null;
         try {
@@ -168,7 +195,13 @@ public class ScreenShareService extends Service {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             bmp.compress(Bitmap.CompressFormat.JPEG, 50, out);
             bmp.recycle();
-            ScreenSharePlugin.emitFrame(Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP));
+            final String b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+            main.post(new Runnable() {
+                @Override
+                public void run() {
+                    ScreenSharePlugin.emitFrame(b64);
+                }
+            });
         } catch (Exception e) {
             // se ignora un cuadro suelto que falle
         } finally {
@@ -187,6 +220,9 @@ public class ScreenShareService extends Service {
         }
         if (projection != null) projection.stop();
         projection = null;
+        if (frameThread != null) frameThread.quitSafely();
+        frameThread = null;
+        frameHandler = null;
         stopForeground(true);
         stopSelf();
     }

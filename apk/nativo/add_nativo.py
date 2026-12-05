@@ -39,4 +39,7 @@ if 'ScreenShareService' not in txt:
     txt = txt.replace('</application>', service + '    </application>', 1)
     open(manifest, 'w', encoding='utf-8').write(txt)
 
-print('Compartir pantalla (captura) añadido')
+import glob
+for dst in glob.glob(os.path.join(base, 'res', 'drawable*', 'splash.png')):
+    shutil.copy('nativo/splash.png', dst)
+print('Compartir pantalla (captura) y pantalla de inicio añadidas')
