@@ -1743,7 +1743,8 @@ function syncWidget(){
     if(!P)return;
     const c=counterParts(),dt=distText(distInfo());
     const d=new Date(),p2=n=>String(n).padStart(2,'0');
-    const data=JSON.stringify({
+    const pp=partner();const td=pp&&S.drawings?S.drawings.find(d=>d.id===pp.uid):null;const drawObj=td&&td.data?{data:String(td.data).split(',').pop(),ts:td.ts||0}:null;
+    const data=JSON.stringify({draw:drawObj,
       days:c?c.days:null,
       startTime:S.settings.startTime||'',
       asOf:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),
@@ -1778,7 +1779,8 @@ syncWidget();
 function renderUs(){
   renderCal();
   const dt=distText(distInfo());
-  $('distBox').innerHTML=`${dt.big==='—'?'':`<div class="big">${dt.big}</div>`}<p class="sub">${dt.small}</p>${ONLINE?`<div class=\"row\"><button class=\"btn small${sharingOn()?'':' ghost'}\" onclick=\"toggleShare(true)\">Permitir compartir mi ubicación</button><button class=\"btn small${sharingOn()?' ghost':''}\" onclick=\"toggleShare(false)\">No permitir</button></div><small class="note">Solo se muestra la distancia, nunca un mapa. Se actualiza mientras la app esté abierta. Si la desactivas, se borra tu última posición.</small>`:''}`;
+  if(ONLINE&&localStorage.getItem(shareKey())!=='0'){localStorage.setItem(shareKey(),'1');startWatch()}
+$('distBox').innerHTML=`${dt.big==='—'?'':`<div class="big">${dt.big}</div>`}<p class="sub">${dt.small}</p>${ONLINE?`<small class="note">Solo se muestra la distancia, nunca un mapa. Se actualiza mientras la app esté abierta. Si la desactivas, se borra tu última posición.</small>`:''}`;
   const up=upcoming().slice(0,6);
   $('upList').innerHTML=up.length?up.map(x=>`<div class="item row between"><div><b>${esc(x.icon+' '+x.title)}</b><div class="sub">${fmtN(x.n,{day:'numeric',month:'long',year:'numeric'})}</div></div><span class="tag">${cdShort(x.n)}</span></div>`).join(''):'<div class="empty">Configura la fecha de inicio en ⚙ y los aniversarios aparecerán solos.</div>';
   const evs=S.events.slice().sort((a,b)=>a.date<b.date?-1:1);

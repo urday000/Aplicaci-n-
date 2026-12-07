@@ -1,3 +1,4 @@
+import glob
 import os
 import shutil
 
@@ -28,23 +29,35 @@ for path, parent, f in items:
 
 manifest = os.path.join(base, 'AndroidManifest.xml')
 txt = open(manifest, encoding='utf-8').read()
+
+receivers = []
 if 'CounterWidget' not in txt:
-    receivers = '''
+    receivers.append('''
     <receiver android:name=".widget.CounterWidget" android:exported="false">
         <intent-filter>
             <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
         </intent-filter>
         <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_counter_info" />
-    </receiver>
+    </receiver>''')
+if 'DistanceWidget' not in txt:
+    receivers.append('''
     <receiver android:name=".widget.DistanceWidget" android:exported="false">
         <intent-filter>
             <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
         </intent-filter>
         <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_distance_info" />
-    </receiver>
-'''
+    </receiver>''')
+if 'DrawWidget' not in txt:
+    receivers.append('''
+    <receiver android:name=".widget.DrawWidget" android:exported="false">
+        <intent-filter>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_draw_info" />
+    </receiver>''')
+if receivers:
     assert txt.count('</application>') == 1
-    txt = txt.replace('</application>', receivers + '    </application>')
+    txt = txt.replace('</application>', '\n'.join(receivers) + '\n    </application>')
     open(manifest, 'w', encoding='utf-8').write(txt)
 
 print('Archivos copiados:', copiados)
