@@ -1774,7 +1774,7 @@ function renderHome(){
   $('todayBanner').innerHTML=today.length?`<div class="banner">Hoy: ${esc(today.map(x=>x.title).join(' · '))} ♡</div>`:'';
   const dt=distText(distInfo());
   $('homeDist').innerHTML=dt.big==='—'?`<p class="sub" style="margin:0">${dt.small}</p>`:`<div class="big">${dt.big}</div><div class="sub">${dt.small}</div>`;
-syncWidget();
+initPush();syncWidget();
 }
 function renderUs(){
   renderCal();
@@ -1884,6 +1884,18 @@ function pushNativeFrame(b64){
   if(now-nativeFrameAt<2000)return;
   nativeFrameAt=now;
   fb.setDoc(fb.doc(fs,'couples',cid,'cinemaFrames','current'),{img:b64,at:now,by:me.uid},{merge:true}).catch(()=>{});
+}
+function initPush(){
+  if(window.__pushInit||!ONLINE||!me||!fb||!fs)return;
+  const PN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
+  if(!PN)return;
+  window.__pushInit=true;
+  PN.addListener('registration',t=>{
+    if(!t||!t.value)return;
+    fb.setDoc(fb.doc(fs,'users',me.uid),{pushToken:t.value,pushUpdated:Date.now()},{merge:true}).catch(()=>{});
+  });
+  PN.addListener('registrationError',()=>{});
+  PN.requestPermissions().then(r=>{if(r&&r.receive==='granted')PN.register()}).catch(()=>{});
 }
 async function testNativeShare(){
   const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenShare;
