@@ -95,4 +95,5 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Luma ${{ github.run_number }
+          name: Luma ${{ github.run_number }}
+          files: apk/Luma.apk
