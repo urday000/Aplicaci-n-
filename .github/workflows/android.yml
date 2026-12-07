@@ -25,7 +25,7 @@ jobs:
       - name: Instalar Capacitor
         run: |
           npm install
-          npm install @capacitor/preferences@6 @capacitor-firebase/authentication@6
+          npm install @capacitor/preferences@6 @capacitor-firebase/authentication@6 @capacitor/push-notifications@6
 
       - name: Preparar página de respaldo
         run: |
@@ -95,5 +95,4 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Luma ${{ github.run_number }}
-          files: apk/Luma.apk
+          name: Luma ${{ github.run_number }
