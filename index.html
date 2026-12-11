@@ -609,7 +609,7 @@ function showAuth(mode){
   <div class="row" style="margin-bottom:6px"><button class="btn ${up?'secondary':''} grow" onclick="showAuth('in')">Entrar</button><button class="btn ${up?'':'secondary'} grow" onclick="showAuth('up')">Crear cuenta</button></div>
   ${up?'<label>Tu nombre</label><input id="aName" autocomplete="given-name" placeholder="Como te dice tu pareja">':''}
   <label>Correo</label><input id="aEmail" type="email" autocomplete="email">
-  <label>Contraseña</label><input id="aPass" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres">
+  <label>Contraseña</label><input id="aPass" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres"><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:6px 0 0;cursor:pointer"><input type="checkbox" onchange="togglePw(this.checked)" style="width:auto;margin:0"> Ver contraseña</label>
   <div class="err" id="aErr"></div>
   <button class="btn" style="width:100%;margin-top:8px" onclick="doAuth()">${up?'Crear cuenta':'Entrar'}</button>
   ${window.Capacitor&&!nativeGoogle()?'<p class="sub" style="text-align:center;margin:12px 0 0">En la app entra con correo y contraseña. Si usabas Google, crea tu contraseña desde Chrome en Configuración → Cuenta.</p>':`  <div class="or-sep"><span>o</span></div>
@@ -1028,7 +1028,7 @@ function distText(i){
     case'ok':return{big:i.km<0.1?'Juntos ♡':fmtKm(i.km),small:'entre tú y '+esc(i.p.name)+' · actualizado '+ago(i.ts)};
     case'needme':return{big:'—',small:esc(i.p.name)+' ya comparte su ubicación. Activa la tuya para ver la distancia.'};
     case'needthem':return{big:'—',small:'Falta que '+esc(i.p.name)+' active compartir su ubicación.'};
-    default:return{big:'—',small:'Activen «Compartir mi ubicación» en los dos celulares para ver cuánto los separa.'};
+    default:return{big:'—',small:''};
   }
 }
 let watchId=null,lastW={t:0,lat:0,lng:0};
@@ -1314,11 +1314,18 @@ function drawMove(e){
 function drawUp(){drawSt.drawing=false}
 function drawUndo(){const cv=$('drawCv');if(!cv||!drawSt.undo.length)return;cv.getContext('2d').putImageData(drawSt.undo.pop(),0,0)}
 function drawClear(){const cv=$('drawCv');if(!cv)return;const x=cv.getContext('2d');drawSt.undo.push(x.getImageData(0,0,cv.width,cv.height));x.fillStyle=DRAW_PAPER;x.fillRect(0,0,cv.width,cv.height);drawSt.dirty=false}
+async function notifyPartner(kind){
+  try{
+    const u=auth&&auth.currentUser;if(!u||!cid)return;
+    const idToken=await u.getIdToken();
+    await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,coupleId:cid,kind})});
+  }catch(e){}
+}
 async function drawSend(){
   const cv=$('drawCv');if(!cv)return;
   if(!drawSt.dirty){showToast('Dibuja algo primero ✏️',1800);return}
   const data=cv.toDataURL('image/jpeg',.82);
-  try{await db.put('drawings',me.uid,{by:me.uid,data,ts:Date.now(),seenBy:[]});closeModal();showToast(partner()?'✏️ Dibujo enviado ♡':'✏️ Dibujo guardado ♡',2200)}catch(e){alert(fbMsg(e))}
+  try{await db.put('drawings',me.uid,{by:me.uid,data,ts:Date.now(),seenBy:[]});notifyPartner('draw');closeModal();showToast(partner()?'✏️ Dibujo enviado ♡':'✏️ Dibujo guardado ♡',2200)}catch(e){alert(fbMsg(e))}
 }
 
 /* ============ Cupones de amor ============ */
@@ -1753,7 +1760,7 @@ function syncWidget(){
     });
     if(data===lastWidgetJson)return;
     lastWidgetJson=data;
-    P.set({key:'luma_widget',value:data}).catch(()=>{});
+    P.set({key:'luma_widget',value:data}).then(()=>{const SP=window.Capacitor.Plugins.ScreenShare;if(SP&&SP.refreshWidgets)SP.refreshWidgets().catch(()=>{})}).catch(()=>{});
   }catch(e){}
 }
 function renderHome(){
@@ -1897,6 +1904,7 @@ function initPush(){
   PN.addListener('registrationError',()=>{});
   PN.requestPermissions().then(r=>{if(r&&r.receive==='granted')PN.register()}).catch(()=>{});
 }
+function togglePw(on){const i=document.querySelector('input[placeholder="Mínimo 6 caracteres"]');if(i)i.type=on?'text':'password'}
 async function testNativeShare(){
   const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenShare;
   if(!P)return;

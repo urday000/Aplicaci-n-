@@ -1,6 +1,8 @@
 package com.luma.app;
 
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.media.projection.MediaProjectionManager;
@@ -13,6 +15,9 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.luma.app.widget.CounterWidget;
+import com.luma.app.widget.DistanceWidget;
+import com.luma.app.widget.DrawWidget;
 
 @CapacitorPlugin(name = "ScreenShare")
 public class ScreenSharePlugin extends Plugin {
@@ -46,6 +51,24 @@ public class ScreenSharePlugin extends Plugin {
     @PluginMethod
     public void stopCapture(PluginCall call) {
         ScreenShareService.stop(getContext());
+        call.resolve();
+    }
+
+    // Pide a Android que vuelva a dibujar los widgets con los datos nuevos
+    @PluginMethod
+    public void refreshWidgets(PluginCall call) {
+        Context c = getContext();
+        AppWidgetManager mgr = AppWidgetManager.getInstance(c);
+        Class<?>[] providers = new Class<?>[] { CounterWidget.class, DistanceWidget.class, DrawWidget.class };
+        for (Class<?> k : providers) {
+            int[] ids = mgr.getAppWidgetIds(new ComponentName(c, k));
+            if (ids != null && ids.length > 0) {
+                Intent i = new Intent(c, k);
+                i.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+                i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+                c.sendBroadcast(i);
+            }
+        }
         call.resolve();
     }
 
