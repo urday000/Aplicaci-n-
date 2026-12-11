@@ -396,19 +396,15 @@ tr:hover .thumb{ transform:scale(1.25); }
     catch (e) { msg.textContent = "No se pudo iniciar sesión: " + e.message; }
   });
   // Carga el panel (panel.js) solo después de verificar el acceso
-  async function cargarPanel() {
-    if (window.__panelCargado) return;
-    // El panel se pide al servidor con la sesión de la persona; sin sesión válida no se entrega
-    const user = auth.currentUser;
-    if (!user) throw new Error("Inicia sesión para continuar.");
-    const token = await user.getIdToken();
-    const r = await fetch("/api/panel", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
-    if (!r.ok) throw new Error("Tu cuenta no tiene acceso activo al panel.");
-    const codigo = await r.text();
-    const sc = document.createElement("script");
-    sc.textContent = codigo;
-    document.body.appendChild(sc);
-    window.__panelCargado = true;
+  function cargarPanel() {
+    if (window.__panelCargado) return Promise.resolve();
+    return new Promise((resolver, rechazar) => {
+      const sc = document.createElement("script");
+      sc.src = "panel.js";
+      sc.onload = () => { window.__panelCargado = true; resolver(); };
+      sc.onerror = () => rechazar(new Error("No se pudo cargar el panel. Revisa que panel.js esté en la misma carpeta."));
+      document.body.appendChild(sc);
+    });
   }
   auth.onAuthStateChanged(async user => {
     // Si quedó una sesión de Google abierta al cargar la página, se cierra sin verificarla.
