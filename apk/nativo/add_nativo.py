@@ -10,6 +10,13 @@ shutil.copy('nativo/java/ScreenSharePlugin.java', pkg)
 shutil.copy('nativo/java/ScreenShareService.java', pkg)
 shutil.copy('nativo/java/DrawFcmService.java', pkg)
 
+# El servicio de notificaciones necesita la librería de Firebase Messaging en Gradle
+gradle = os.path.join('android', 'app', 'build.gradle')
+g = open(gradle, encoding='utf-8').read()
+if 'firebase-messaging' not in g:
+    g = g.replace('dependencies {', "dependencies {\n    implementation 'com.google.firebase:firebase-messaging:23.4.1'", 1)
+    open(gradle, 'w', encoding='utf-8').write(g)
+
 main = os.path.join(pkg, 'MainActivity.java')
 open(main, 'w', encoding='utf-8').write('''package com.luma.app;
 
