@@ -1,8 +1,10 @@
 const admin = require('firebase-admin');
 
 if (!admin.apps.length) {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT || '';
+  const json = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
   admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))
+    credential: admin.credential.cert(JSON.parse(json))
   });
 }
 
