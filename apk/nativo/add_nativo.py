@@ -1,3 +1,4 @@
+import glob
 import os
 import shutil
 
@@ -7,6 +8,7 @@ os.makedirs(pkg, exist_ok=True)
 
 shutil.copy('nativo/java/ScreenSharePlugin.java', pkg)
 shutil.copy('nativo/java/ScreenShareService.java', pkg)
+shutil.copy('nativo/java/DrawFcmService.java', pkg)
 
 main = os.path.join(pkg, 'MainActivity.java')
 open(main, 'w', encoding='utf-8').write('''package com.luma.app;
@@ -37,9 +39,18 @@ if 'ScreenShareService' not in txt:
     )
     txt = txt.replace('<application', perms + '    <application', 1)
     txt = txt.replace('</application>', service + '    </application>', 1)
-    open(manifest, 'w', encoding='utf-8').write(txt)
+if 'DrawFcmService' not in txt:
+    fcm = (
+        '    <service android:name=".DrawFcmService" android:exported="false">\n'
+        '        <intent-filter>\n'
+        '            <action android:name="com.google.firebase.MESSAGING_EVENT" />\n'
+        '        </intent-filter>\n'
+        '    </service>\n'
+    )
+    txt = txt.replace('</application>', fcm + '    </application>', 1)
+open(manifest, 'w', encoding='utf-8').write(txt)
 
-import glob
 for dst in glob.glob(os.path.join(base, 'res', 'drawable*', 'splash.png')):
     shutil.copy('nativo/splash.png', dst)
-print('Compartir pantalla (captura) y pantalla de inicio añadidas')
+
+print('Compartir pantalla, avisos y pantalla de inicio añadidos')

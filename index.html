@@ -1314,18 +1314,18 @@ function drawMove(e){
 function drawUp(){drawSt.drawing=false}
 function drawUndo(){const cv=$('drawCv');if(!cv||!drawSt.undo.length)return;cv.getContext('2d').putImageData(drawSt.undo.pop(),0,0)}
 function drawClear(){const cv=$('drawCv');if(!cv)return;const x=cv.getContext('2d');drawSt.undo.push(x.getImageData(0,0,cv.width,cv.height));x.fillStyle=DRAW_PAPER;x.fillRect(0,0,cv.width,cv.height);drawSt.dirty=false}
-async function notifyPartner(kind){
+async function notifyPartner(kind,thumb){
   try{
     const u=auth&&auth.currentUser;if(!u||!cid)return;
     const idToken=await u.getIdToken();
-    await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,coupleId:cid,kind})});
+    await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,coupleId:cid,kind,thumb:thumb||''})});
   }catch(e){}
 }
 async function drawSend(){
   const cv=$('drawCv');if(!cv)return;
   if(!drawSt.dirty){showToast('Dibuja algo primero ✏️',1800);return}
-  const data=cv.toDataURL('image/jpeg',.82);
-  try{await db.put('drawings',me.uid,{by:me.uid,data,ts:Date.now(),seenBy:[]});notifyPartner('draw');closeModal();showToast(partner()?'✏️ Dibujo enviado ♡':'✏️ Dibujo guardado ♡',2200)}catch(e){alert(fbMsg(e))}
+  const data=cv.toDataURL('image/jpeg',.82);const thumbCv=document.createElement('canvas');thumbCv.width=64;thumbCv.height=Math.round(64*cv.height/cv.width);thumbCv.getContext('2d').drawImage(cv,0,0,thumbCv.width,thumbCv.height);const thumb=thumbCv.toDataURL('image/jpeg',.5).split(',').pop();
+  try{await db.put('drawings',me.uid,{by:me.uid,data,ts:Date.now(),seenBy:[]});notifyPartner('draw',thumb);closeModal();showToast(partner()?'✏️ Dibujo enviado ♡':'✏️ Dibujo guardado ♡',2200)}catch(e){alert(fbMsg(e))}
 }
 
 /* ============ Cupones de amor ============ */

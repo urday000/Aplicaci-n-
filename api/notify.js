@@ -11,7 +11,7 @@ if (!admin.apps.length) {
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
   try {
-    const { idToken, coupleId, kind } = req.body || {};
+    const { idToken, coupleId, kind, thumb } = req.body || {};
     const decoded = await admin.auth().verifyIdToken(idToken);
 
     const couple = await admin.firestore().doc('couples/' + coupleId).get();
@@ -25,11 +25,15 @@ module.exports = async (req, res) => {
     const token = other.exists ? other.data().pushToken : null;
     if (!token) return res.status(200).json({ sent: false });
 
-    const body = kind === 'draw' ? 'Tu pareja hizo un dibujo nuevo ♡' : 'Tienes un aviso de Luma';
+    const body = kind === 'draw' ? 'Tu pareja hizo un dibujo nuevo \u2661' : 'Tienes un aviso de Luma';
     await admin.messaging().send({
       token,
-      notification: { title: 'Luma', body },
-      data: { kind: String(kind || '') },
+      data: {
+        kind: String(kind || ''),
+        title: 'Luma',
+        body,
+        thumb: String(thumb || '')
+      },
       android: { priority: 'high' }
     });
     return res.status(200).json({ sent: true });
