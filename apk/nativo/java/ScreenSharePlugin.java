@@ -54,7 +54,20 @@ public class ScreenSharePlugin extends Plugin {
         call.resolve();
     }
 
-    // Prueba de WebRTC: confirma que la librería carga en el celular
+    // La computadora responde con su SDP
+    @PluginMethod
+    public void rtcAnswer(PluginCall call) {
+        ScreenRtc.setAnswer(call.getString("sdp"));
+        call.resolve();
+    }
+
+    // Candidatos de red de la computadora
+    @PluginMethod
+    public void rtcRemoteIce(PluginCall call) {
+        ScreenRtc.addRemoteIce(call.getString("candidate"), call.getString("mid"), call.getInt("idx", 0));
+        call.resolve();
+    }
+
     @PluginMethod
     public void rtcTest(PluginCall call) {
         try {
@@ -84,11 +97,9 @@ public class ScreenSharePlugin extends Plugin {
         call.resolve();
     }
 
-    static void emitFrame(String base64) {
+    static void emit(String name, JSObject d) {
         if (instance == null) return;
-        JSObject d = new JSObject();
-        d.put("data", base64);
-        instance.notifyListeners("frame", d);
+        instance.notifyListeners(name, d);
     }
 
     static void emitStopped() {

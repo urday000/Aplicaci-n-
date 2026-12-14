@@ -2237,6 +2237,131 @@ async function checkUpdate(){if(!/^https?:$/.test(location.protocol)||updShown)r
 async function applyUpdate(){try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}const rg=await navigator.serviceWorker?.getRegistration();if(rg)await rg.update()}catch(e){}location.reload()}
 checkUpdate();setInterval(checkUpdate,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 setInterval(()=>{const b=$('screenStopBtn');if(b&&window.__nativeActive)b.disabled=false},500);setTimeout(()=>{const b=$('nativeShareTest');},1500);
+/* ===== Pantalla por WebRTC (celular → computadora) ===== */
+let rtcBooted=false,rtcOfferSeen='',rtcPcR=null,rtcPendingIce=[],rtcSeenIce=new Set();
+let rtcSenderOn=false,rtcSenderAnswerSeen='',rtcSenderOfferTs=0,rtcSenderIceSeen=new Set();
+function rtcNativeP(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenShare}
+function rtcNewId(){return Date.now()+'_'+Math.random().toString(36).slice(2,8)}
+function rtcDocRef(name){return fb.doc(fs,'couples',cid,'cinemaRtc',name)}
+function rtcIceCol(){return fb.collection(fs,'couples',cid,'cinemaRtcIce')}
+function nativeBoxRemote(){
+  let b=$('nativeRemoteBox');
+  if(!b){
+    const p=$('cinemaPlayer');
+    if(!p)return null;
+    b=document.createElement('div');
+    b.id='nativeRemoteBox';
+    b.className='hidden';
+    b.style.cssText='margin:10px 0;background:#120e18;border-radius:14px;padding:6px;text-align:center';
+    b.innerHTML='<div style="color:#fff;font-size:12px;font-weight:700;margin-bottom:6px">Pantalla compartida desde el celular</div><video id="rtcVideo" autoplay playsinline muted style="width:100%;max-height:420px;border-radius:10px;background:#000"></video><div id="nativeRemoteStatus" style="color:#e9d9e0;font-size:12px;margin-top:6px"></div>';
+    p.insertAdjacentElement('afterend',b);
+  }
+  return b;
+}
+function rtcShowRemote(on){
+  const b=nativeBoxRemote();if(!b)return;
+  const cp=$('cinemaPlayer');
+  if(on){b.classList.remove('hidden');if(cp)cp.style.display='none'}
+  else{b.classList.add('hidden');if(cp)cp.style.display=''}
+}
+function rtcCloseRemote(){
+  if(rtcPcR){try{rtcPcR.close()}catch(e){}rtcPcR=null}
+  const v=$('rtcVideo');if(v)v.srcObject=null;
+  rtcShowRemote(false);
+}
+async function rtcHandleOffer(d){
+  if(!d)return;
+  if(!d.sdp){rtcOfferSeen='';rtcCloseRemote();return}
+  if(d.by===me.uid||d.ts===rtcOfferSeen)return;
+  rtcOfferSeen=d.ts;
+  rtcCloseRemote();
+  nativeBoxRemote();
+  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  rtcPcR=pc;
+  pc.onicecandidate=e=>{if(e.candidate)fb.setDoc(fb.doc(fs,'couples',cid,'cinemaRtcIce',rtcNewId()),{c:e.candidate.candidate,mid:e.candidate.sdpMid,idx:e.candidate.sdpMLineIndex,by:me.uid,ts:Date.now()}).catch(()=>{})};
+  pc.ontrack=e=>{const v=$('rtcVideo');if(v){v.srcObject=(e.streams&&e.streams[0])?e.streams[0]:new MediaStream([e.track]);v.play().catch(()=>{})}rtcShowRemote(true)};
+  pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)&&rtcPcR===pc)rtcCloseRemote()};
+  try{
+    await pc.setRemoteDescription({type:'offer',sdp:d.sdp});
+    rtcPendingIce.forEach(x=>{pc.addIceCandidate({candidate:x.c,sdpMid:x.mid,sdpMLineIndex:x.idx}).catch(()=>{})});
+    rtcPendingIce=[];
+    const ans=await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    await fb.setDoc(rtcDocRef('answer'),{type:'answer',sdp:pc.localDescription.sdp,by:me.uid,ts:Date.now()},{merge:true});
+  }catch(e){rtcCloseRemote()}
+}
+function rtcListenIce(){
+  fb.onSnapshot(rtcIceCol(),snap=>{
+    snap.docChanges().forEach(ch=>{
+      if(ch.type!=='added')return;
+      const d=ch.doc.data();
+      if(!d||d.by===me.uid||rtcSeenIce.has(ch.doc.id)||Date.now()-(d.ts||0)>60000)return;
+      rtcSeenIce.add(ch.doc.id);
+      if(!rtcPcR){rtcPendingIce.push(d);return}
+      rtcPcR.addIceCandidate({candidate:d.c,sdpMid:d.mid,sdpMLineIndex:d.idx}).catch(()=>{});
+    });
+  },()=>{});
+}
+function rtcStartSender(){
+  const PN=rtcNativeP();if(!PN||rtcSenderOn)return;
+  rtcSenderOn=true;
+  PN.addListener('rtcOffer',d=>{
+    rtcSenderOfferTs=Date.now();
+    fb.setDoc(rtcDocRef('offer'),{type:'offer',sdp:d.sdp,by:me.uid,ts:rtcSenderOfferTs},{merge:true}).catch(()=>{});
+  });
+  PN.addListener('rtcIce',d=>{
+    fb.setDoc(fb.doc(fs,'couples',cid,'cinemaRtcIce',rtcNewId()),{c:d.candidate,mid:d.mid,idx:d.idx,by:me.uid,ts:Date.now()},{merge:true}).catch(()=>{});
+  });
+  fb.onSnapshot(rtcDocRef('answer'),snap=>{
+    const d=snap.data?snap.data():null;
+    if(!d||!d.sdp||d.by===me.uid||d.ts===rtcSenderAnswerSeen||d.ts<rtcSenderOfferTs)return;
+    rtcSenderAnswerSeen=d.ts;
+    PN.rtcAnswer({sdp:d.sdp}).catch(()=>{});
+  },()=>{});
+  fb.onSnapshot(rtcIceCol(),snap=>{
+    snap.docChanges().forEach(ch=>{
+      if(ch.type!=='added')return;
+      const d=ch.doc.data();
+      if(!d||d.by===me.uid||rtcSenderIceSeen.has(ch.doc.id)||Date.now()-(d.ts||0)>60000)return;
+      rtcSenderIceSeen.add(ch.doc.id);
+      PN.rtcRemoteIce({candidate:d.c,mid:d.mid,idx:d.idx}).catch(()=>{});
+    });
+  },()=>{});
+}
+function startNativeRemote(){
+  if(!ONLINE||!cid||!fb||!fs||!me||rtcBooted)return;
+  rtcBooted=true;
+  fb.onSnapshot(rtcDocRef('offer'),snap=>{rtcHandleOffer(snap.data?snap.data():null)},()=>{});
+  if(rtcNativeP())rtcStartSender();
+  else rtcListenIce();
+}
+async function testNativeShare(){
+  const PN=rtcNativeP();if(!PN)return;
+  try{
+    rtcStartSender();
+    if(!window.__nativeL){
+      window.__nativeL=true;
+      PN.addListener('stopped',()=>{
+        window.__nativeActive=false;
+        const rb=$('nativeRemoteBox');if(rb)rb.classList.add('hidden');
+        if(ONLINE&&cid&&fb&&fs&&me)fb.setDoc(rtcDocRef('offer'),{sdp:'',by:me.uid,ts:Date.now()},{merge:true}).catch(()=>{});
+        showToast('Captura detenida',2500);
+      });
+    }
+    const r=await PN.requestCapture();
+    window.__nativeActive=!!(r&&r.granted);
+    showToast(r&&r.granted?'Compartiendo tu pantalla':'No se dio el permiso de pantalla',3000);
+  }catch(e){showToast('Error: '+esc(e.message||String(e)),5000)}
+}
+function stopNativeShare(){
+  if(!window.__nativeActive)return;
+  window.__nativeActive=false;
+  const PN=rtcNativeP();
+  if(PN)PN.stopCapture().catch(()=>{});
+  const rb=$('nativeRemoteBox');if(rb)rb.classList.add('hidden');
+  if(ONLINE&&cid&&fb&&fs&&me)fb.setDoc(rtcDocRef('offer'),{sdp:'',by:me.uid,ts:Date.now()},{merge:true}).catch(()=>{});
+}
+
 setTimeout(()=>{const s=$('shareQuality');if(s)s.value=localStorage.getItem('shareQ')||'720'},1500);
 boot();
 </script>
