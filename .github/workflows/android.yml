@@ -83,11 +83,26 @@ jobs:
       - name: Versión nueva en cada build
         run: sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
 
+      - name: Caché de Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apk/android/**/*.gradle*') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Compilar APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          for i in 1 2 3 4; do
+            ./gradlew assembleDebug && exit 0
+            echo "Reintento $i: Maven pidió esperar. Esperando 90 segundos..."
+            sleep 90
+          done
+          exit 1
 
       - name: Publicar APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Luma.apk
