@@ -56,7 +56,7 @@ gradle = os.path.join('android', 'app', 'build.gradle')
 g = open(gradle, encoding='utf-8').read()
 libs = [
     "'com.google.firebase:firebase-messaging:23.1.0'",
-    "'org.webrtc:google-webrtc:1.0.32006'",
+    "'io.getstream:stream-webrtc-android:1.1.1'",
 ]
 faltan = [l for l in libs if l not in g]
 if faltan:
