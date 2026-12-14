@@ -9,13 +9,7 @@ os.makedirs(pkg, exist_ok=True)
 shutil.copy('nativo/java/ScreenSharePlugin.java', pkg)
 shutil.copy('nativo/java/ScreenShareService.java', pkg)
 shutil.copy('nativo/java/DrawFcmService.java', pkg)
-
-# El servicio de notificaciones necesita la librería de Firebase Messaging en Gradle
-gradle = os.path.join('android', 'app', 'build.gradle')
-g = open(gradle, encoding='utf-8').read()
-if 'firebase-messaging' not in g:
-    g = g.replace('dependencies {', "dependencies {\n    implementation 'com.google.firebase:firebase-messaging:23.1.0'", 1)
-    open(gradle, 'w', encoding='utf-8').write(g)
+shutil.copy('nativo/java/ScreenRtc.java', pkg)
 
 main = os.path.join(pkg, 'MainActivity.java')
 open(main, 'w', encoding='utf-8').write('''package com.luma.app;
@@ -57,7 +51,19 @@ if 'DrawFcmService' not in txt:
     txt = txt.replace('</application>', fcm + '    </application>', 1)
 open(manifest, 'w', encoding='utf-8').write(txt)
 
+# Librerías nativas que necesita la app
+gradle = os.path.join('android', 'app', 'build.gradle')
+g = open(gradle, encoding='utf-8').read()
+libs = [
+    "'com.google.firebase:firebase-messaging:23.1.0'",
+    "'org.webrtc:google-webrtc:1.0.32006'",
+]
+faltan = [l for l in libs if l not in g]
+if faltan:
+    g = g.replace('dependencies {', 'dependencies {\n    ' + '\n    '.join('implementation ' + l for l in faltan), 1)
+    open(gradle, 'w', encoding='utf-8').write(g)
+
 for dst in glob.glob(os.path.join(base, 'res', 'drawable*', 'splash.png')):
     shutil.copy('nativo/splash.png', dst)
 
-print('Compartir pantalla, avisos y pantalla de inicio añadidos')
+print('Compartir pantalla, avisos, WebRTC (prueba) y pantalla de inicio añadidos')

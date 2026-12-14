@@ -54,7 +54,19 @@ public class ScreenSharePlugin extends Plugin {
         call.resolve();
     }
 
-    // Pide a Android que vuelva a dibujar los widgets con los datos nuevos
+    // Prueba de WebRTC: confirma que la librería carga en el celular
+    @PluginMethod
+    public void rtcTest(PluginCall call) {
+        try {
+            boolean ok = ScreenRtc.selfTest(getContext());
+            JSObject ret = new JSObject();
+            ret.put("ok", ok);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("WebRTC no cargó: " + e.getMessage());
+        }
+    }
+
     @PluginMethod
     public void refreshWidgets(PluginCall call) {
         Context c = getContext();
