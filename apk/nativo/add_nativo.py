@@ -14,7 +14,7 @@ shutil.copy('nativo/java/DrawFcmService.java', pkg)
 gradle = os.path.join('android', 'app', 'build.gradle')
 g = open(gradle, encoding='utf-8').read()
 if 'firebase-messaging' not in g:
-    g = g.replace('dependencies {', "dependencies {\n    implementation 'com.google.firebase:firebase-messaging:23.4.1'", 1)
+    g = g.replace('dependencies {', "dependencies {\n    implementation 'com.google.firebase:firebase-messaging:23.1.0'", 1)
     open(gradle, 'w', encoding='utf-8').write(g)
 
 main = os.path.join(pkg, 'MainActivity.java')
