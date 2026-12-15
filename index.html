@@ -286,6 +286,10 @@ html,body{min-height:100%;overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){.page{animation:none}}
 
 @media (orientation:landscape) and (max-height:500px){.app{max-width:100%}}
+#rtcVideo{width:100%!important;max-height:420px!important;object-fit:contain!important;display:block;margin:0 auto}
+#nativeRemoteBox:fullscreen{background:#000!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:0!important;border-radius:0!important;margin:0!important}
+#nativeRemoteBox:fullscreen #rtcVideo{width:100%!important;height:100%!important;max-height:none!important;flex:1;object-fit:contain!important;border-radius:0!important}
+#nativeRemoteBox:fullscreen>div{display:none!important}
 </style>
 <script>
 const THEMES=[

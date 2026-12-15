@@ -57,6 +57,24 @@ public class ScreenRtc {
         return factory != null;
     }
 
+    private static final int MAX_SIDE = 960;
+    private static final int FPS = 12;
+
+    // Reduce el tamaño para que el celular no se sobrecargue y mantiene la proporción
+    static int[] fit(int w, int h) {
+        float k = Math.min(1f, (float) MAX_SIDE / Math.max(w, h));
+        int fw = Math.max(2, Math.round(w * k) & ~1);
+        int fh = Math.max(2, Math.round(h * k) & ~1);
+        return new int[] { fw, fh };
+    }
+
+    // Se llama cuando el celular gira
+    static void resize(int w, int h) {
+        if (capturer == null) return;
+        int[] d = fit(w, h);
+        capturer.changeCaptureFormat(d[0], d[1], FPS);
+    }
+
     static void start(Context ctx, Intent data, int width, int height) throws Exception {
         init(ctx);
         stop();
@@ -71,7 +89,8 @@ public class ScreenRtc {
         helper = SurfaceTextureHelper.create("LumaCapture", egl.getEglBaseContext());
         source = factory.createVideoSource(true);
         capturer.initialize(helper, appCtx, source.getCapturerObserver());
-        capturer.startCapture(width, height, 15);
+        int[] d = fit(width, height);
+        capturer.startCapture(d[0], d[1], FPS);
         track = factory.createVideoTrack("pantalla", source);
 
         List<PeerConnection.IceServer> ice = new ArrayList<>();

@@ -8,6 +8,10 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.hardware.display.DisplayManager;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Display;
 import android.os.Build;
 import android.os.IBinder;
 import android.util.DisplayMetrics;
@@ -20,6 +24,15 @@ public class ScreenShareService extends Service {
     private static final String CHANNEL_ID = "luma_screen";
     private static final int NOTIF_ID = 77;
     private static final String ACTION_STOP = "com.luma.app.STOP_CAPTURE";
+    private DisplayManager displayManager;
+    private final DisplayManager.DisplayListener rotation = new DisplayManager.DisplayListener() {
+        @Override public void onDisplayAdded(int id) {}
+        @Override public void onDisplayRemoved(int id) {}
+        @Override
+        public void onDisplayChanged(int id) {
+            if (id == Display.DEFAULT_DISPLAY) resizeCapture();
+        }
+    };
 
     static void start(Context ctx, int resultCode, Intent data) {
         Intent i = new Intent(ctx, ScreenShareService.class);
@@ -79,14 +92,29 @@ public class ScreenShareService extends Service {
         DisplayMetrics m = new DisplayMetrics();
         ((WindowManager) getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(m);
         try {
-            ScreenRtc.start(this, data, m.widthPixels / 2, m.heightPixels / 2);
+            ScreenRtc.start(this, data, m.widthPixels, m.heightPixels);
+            displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
+            displayManager.registerDisplayListener(rotation, new Handler(Looper.getMainLooper()));
         } catch (Exception e) {
             ScreenSharePlugin.emitStopped();
             shutdown();
         }
     }
 
+    private void resizeCapture() {
+        DisplayMetrics m = new DisplayMetrics();
+        ((WindowManager) getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(m);
+        ScreenRtc.resize(m.widthPixels, m.heightPixels);
+    }
+
     private void shutdown() {
+        if (displayManager != null) {
+            try {
+                displayManager.unregisterDisplayListener(rotation);
+            } catch (Exception e) {
+                // ya estaba quitado
+            }
+        }
         ScreenRtc.stop();
         stopForeground(true);
         stopSelf();
