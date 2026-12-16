@@ -15,7 +15,9 @@ import org.webrtc.MediaConstraints;
 import org.webrtc.MediaStream;
 import org.webrtc.PeerConnection;
 import org.webrtc.PeerConnectionFactory;
+import org.webrtc.RtpParameters;
 import org.webrtc.RtpReceiver;
+import org.webrtc.RtpSender;
 import org.webrtc.ScreenCapturerAndroid;
 import org.webrtc.SdpObserver;
 import org.webrtc.SessionDescription;
@@ -57,8 +59,8 @@ public class ScreenRtc {
         return factory != null;
     }
 
-    private static final int MAX_SIDE = 960;
-    private static final int FPS = 12;
+    private static final int MAX_SIDE = 1280;
+    private static final int FPS = 15;
 
     // Reduce el tamaño para que el celular no se sobrecargue y mantiene la proporción
     static int[] fit(int w, int h) {
@@ -97,7 +99,14 @@ public class ScreenRtc {
         ice.add(PeerConnection.IceServer.builder("stun:stun.l.google.com:19302").createIceServer());
         PeerConnection.RTCConfiguration cfg = new PeerConnection.RTCConfiguration(ice);
         pc = factory.createPeerConnection(cfg, new Observer());
-        pc.addTrack(track, Collections.singletonList("luma"));
+        RtpSender sender = pc.addTrack(track, Collections.singletonList("luma"));
+        // Si la red baja, prioriza que el video no se congele: baja un poco la resolución en vez de trabarse
+        RtpParameters params = sender.getParameters();
+        params.degradationPreference = RtpParameters.DegradationPreference.MAINTAIN_FRAMERATE;
+        if (!params.encodings.isEmpty()) {
+            params.encodings.get(0).maxBitrateBps = 2500000;
+        }
+        sender.setParameters(params);
 
         pc.createOffer(new SdpObserver() {
             @Override
