@@ -287,9 +287,9 @@ html,body{min-height:100%;overflow-x:hidden}
 
 @media (orientation:landscape) and (max-height:500px){.app{max-width:100%}}
 #rtcVideo{width:100%!important;max-height:420px!important;object-fit:contain!important;display:block;margin:0 auto}
-#nativeRemoteBox:fullscreen{background:#000!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:0!important;border-radius:0!important;margin:0!important;width:100vw!important;height:100vh!important;max-height:none!important}
-#nativeRemoteBox:fullscreen #rtcVideo{width:100vw!important;height:100vh!important;max-height:none!important;object-fit:contain!important;border-radius:0!important;margin:0!important}
-#nativeRemoteBox:fullscreen>div{display:none!important}
+:fullscreen #nativeRemoteBox{width:100vw!important;height:100vh!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:0!important;background:#000!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center}
+:fullscreen #nativeRemoteBox>div{display:none!important}
+:fullscreen #nativeRemoteBox #rtcVideo{width:100vw!important;height:100vh!important;max-height:none!important;object-fit:contain!important;border-radius:0!important;margin:0!important;flex:none}
 </style>
 <script>
 const THEMES=[
